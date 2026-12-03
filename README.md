@@ -86,7 +86,7 @@ Full breakdowns are archived in [results/comparison_report.md](results/compariso
 * **Evaluation caveats:**
   * Sample sizes (`n=15` frozen, `n=10` held-out) are small diagnostic checks, not statistically meaningful benchmarks.
   * The frozen 15-question v2 run is a **post-hoc evaluation** (built after inspecting v1 failures).
-  * The 10 held-out questions, expected criteria, and strict scoring (`scores_strict.csv`, `v2_scores.csv`, `heldout_scores.csv`) were rather than independently human-scored, making the held-out check a **partially blind evaluation targeted at v2 fixes**.
+  * The 10 held-out questions were written with AI help and **scored blindly by the author against `eval/heldout_expected.md`** (`heldout_scores.csv`) rather than by an independent third-party reviewer, making the held-out check a targeted evaluation of v2 fixes (`scores_strict.csv` and `v2_scores.csv` likewise apply the strict `eval/expected.md` criteria).
 
 ---
 
