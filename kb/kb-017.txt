@@ -1,0 +1,3 @@
+id: kb-017
+topic: orders
+text: Opened coffee packs cannot be returned as they are perishable food items. If your bottle arrives damaged, leaking, or incorrect, share a photo and your order number within 48 hours of delivery for a free replacement or refund (processed within 5–7 business days).

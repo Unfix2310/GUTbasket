@@ -1,0 +1,3 @@
+id: kb-016
+topic: orders
+text: You can cancel an order or update your delivery address within 2 hours of placing it, provided it has not been dispatched. Once shipped, share your order number with our support team for assistance.

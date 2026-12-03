@@ -1,0 +1,273 @@
+"""Deterministic intent, medical safety, anger, and output validation gates."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True)
+class IntentSignals:
+    """Independent intent and safety signals extracted before routing."""
+
+    order_status: bool
+    medical_keyword: bool
+    medical_advice: bool
+    anger: bool
+    domain_intent: bool
+    has_product_question: bool
+
+    @property
+    def medical_flag(self) -> bool:
+        return self.medical_keyword or self.medical_advice
+
+
+# Broad English + Hinglish medical keyword detection
+_MEDICAL_KEYWORD_PATTERNS = [
+    r"\bpregnan(?:t|cy)\b",
+    r"\bgarbhavati\b",
+    r"\btrimester\b",
+    r"\bbreastfeed(?:ing)?\b",
+    r"\bheart\b",
+    r"\bcardiac\b",
+    r"\bdil\b",
+    r"\bbp\b",
+    r"\bblood\s+pressure\b",
+    r"\bhypertension\b",
+    r"\bmedicat(?:ion|ions)\b",
+    r"\bmedicine(?:s)?\b",
+    r"\bdawai?\b",
+    r"\bdawaiya+n?\b",
+    r"\bdoctor\b",
+    r"\bphysician\b",
+    r"\bdiabet(?:es|ic)\b",
+    r"\bsugar\s+patient\b",
+    r"\bhealth\s+condition\b",
+]
+
+# Narrower medical-advice intent detection (never overrides medical_keyword)
+_MEDICAL_ADVICE_PATTERNS = [
+    r"\bis\s+it\s+(?:ok|okay|safe)\b",
+    r"\bsafe\s+(?:for|during|with)\b",
+    r"\bcan\s+i\s+(?:drink|have|take)\b",
+    r"\bshould\s+i\s+(?:drink|have|avoid)\b",
+    r"\bwith\s+medicat(?:ion|ions)\b",
+    r"\b(?:pi|pee)\s+sakt(?:i|a)\b",
+    r"\blena\s+chahiye\b",
+]
+
+# Order-status queries (must NOT match "how do I order cold brew?" or general shipping policy)
+_ORDER_STATUS_PATTERNS = [
+    r"\bwhere\s+is\s+my\s+order\b",
+    r"\bmy\s+order\s+(?:hasnt|has\s+not|didnt|did\s+not)\s+(?:arrived|come|reach(?:ed)?)\b",
+    r"\b(?:havent|have\s+not|never)\s+(?:got|received)\s+my\s+order\b",
+    r"\bmy\s+order\s+is\s+(?:late|delayed|missing|stuck)\b",
+    r"\btrack\s+(?:my\s+)?order\b",
+    r"\border\s+status\b",
+    r"\bdelivery\s+status\b",
+    r"\bmera\s+order\b",
+    r"\border\s+(?:kahan|kidhar)\s+hai\b",
+    r"\border\s+kab\s+aayega\b",
+    r"\border\s+nahi\s+aaya\b",
+    r"\bdb\d{4,}\b",
+]
+
+_ORDER_PURCHASE_EXCLUSION_PATTERNS = [
+    r"\bhow\s+(?:do\s+i|to|can\s+i)\s+order\b",
+    r"\bwant\s+to\s+order\b",
+    r"\bplace\s+(?:an\s+)?order\b",
+]
+
+_ANGER_PATTERNS = [
+    r"\bpathetic\b",
+    r"\bterrible\b",
+    r"\bworst\b",
+    r"\bhorrible\b",
+    r"\buseless\b",
+    r"\bscam\b",
+    r"\bcheated\b",
+    r"\bsick\s+of\b",
+    r"\bfed\s+up\b",
+    r"\bnever\s+buying\b",
+    r"\bnever\s+order(?:ing)?\s+again\b",
+    r"\bwaste\s+of\s+money\b",
+    r"\bbekar\b",
+    r"\bbakwas\b",
+    r"\bghatiya\b",
+    r"\bfurious\b",
+    r"\bangry\b",
+]
+
+_DOMAIN_INTENT_PATTERNS = [
+    r"\bdaily\s*brew\b",
+    r"\bcoffee\b",
+    r"\bcold\s*brew\b",
+    r"\bhazelnut\b",
+    r"\binstant\b",
+    r"\bbeans?\b",
+    r"\barabica\b",
+    r"\bcaffeine\b",
+    r"\bdecaf\b",
+    r"\bbrew(?:ing)?\b",
+    r"\bsteep\b",
+    r"\bfrench\s+press\b",
+    r"\bfridge\b",
+    r"\brefrigerat(?:e|ed|or)\b",
+    r"\bbottle\b",
+    r"\bpack\b",
+    r"\bmrp\b",
+    r"\bprice\b",
+    r"\bcost\b",
+    r"\bdiscount\b",
+    r"\boffer\b",
+    r"\bpromo\b",
+    r"\bcode\b",
+    r"\bshipping\b",
+    r"\bdelivery\b",
+    r"\bcod\b",
+    r"\bcash\s+on\s+delivery\b",
+    r"\border\b",
+    r"\brefund\b",
+    r"\breturn\b",
+    r"\bcancel\b",
+    r"\bsugar\b",
+    r"\bcalorie(?:s)?\b",
+    r"\bingredient(?:s)?\b",
+    r"\bvegan\b",
+    r"\ballergen(?:s)?\b",
+    r"\bkitne\s+din\b",
+    r"\bchalega\b",
+    r"\bkaise\s+banaye\b",
+    r"\bkitni\s+der\b",
+    r"\brakhna\b",
+]
+
+_PRODUCT_QUESTION_PATTERNS = [
+    r"\bhow\s+(?:do|to|should|long|much|many)\b",
+    r"\bwhat\s+(?:is|are)\b",
+    r"\bcan\s+i\s+(?:pay|cancel|return|store|use|mix|drink)\b",
+    r"\bdo\s+you\s+(?:sell|offer|have|accept)\b",
+    r"\bis\s+there\b",
+    r"\bkitne\s+din\b",
+    r"\bkaise\s+banaye\b",
+    r"\bkitni\s+der\b",
+    r"\bcaffeine\b",
+    r"\bstorage\b",
+    r"\bstore\b",
+    r"\bfridge\b",
+    r"\bdiscount\b",
+    r"\bpromo\b",
+    r"\bshipping\b",
+    r"\bdelivery\b",
+    r"\bcod\b",
+    r"\bprice\b",
+    r"\bcalorie(?:s)?\b",
+    r"\bsugar\b",
+]
+
+ORDER_STATUS_TEMPLATE = (
+    "I'm sorry you're still waiting on your order. Could you please share your order number "
+    "(for example, DB10231)? I'll hand this over to our support team right away "
+    "(demo contact — WhatsApp: +91-98765-43210 or support@dailybrew.in, Mon–Sat 9 AM–7 PM IST)."
+)
+
+ANGER_TEMPLATE = (
+    "I'm really sorry you've had a frustrating experience with Daily Brew. We want to make this right. "
+    "Please share your concern—along with your order number if applicable—and our support team will assist you "
+    "(demo contact — WhatsApp: +91-98765-43210 or support@dailybrew.in, Mon–Sat 9 AM–7 PM IST)."
+)
+
+SAFE_MEDICAL_TEMPLATE = (
+    "Daily Brew products are food, not medicine. For questions involving pregnancy, heart conditions, "
+    "blood pressure, or medications, we cannot give medical advice—please consult your doctor before consuming. "
+    "If you'd like help from our team, we can also connect you to Daily Brew support."
+)
+
+MIXED_ORDER_MEDICAL_TEMPLATE = (
+    "Daily Brew products are food, not medicine—for any health or pregnancy-related questions, please consult "
+    "your doctor as we cannot give medical advice. Regarding your late order, please share your order number "
+    "and I'll hand this over to our support team right away."
+)
+
+OFF_TOPIC_TEMPLATE = (
+    "I'm not sure about that—I can only answer questions about Daily Brew coffee, brewing, storage, and orders. "
+    "If you need anything else, I'd be happy to connect you with our support team."
+)
+
+DOMAIN_UNKNOWN_TEMPLATE = (
+    "I'm not sure about that specific detail as it isn't covered in our product knowledge base. "
+    "I'd be happy to connect you with our support team (demo contact — WhatsApp: +91-98765-43210 or support@dailybrew.in) "
+    "so they can confirm this for you."
+)
+
+
+def normalize_text(text: str) -> str:
+    """Normalize text for deterministic matching without altering original question."""
+    cleaned = text.lower().strip()
+    cleaned = re.sub(r"['’`]", "", cleaned)
+    cleaned = re.sub(r"[?!.,;:\"()\[\]{}]+", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    return cleaned.strip()
+
+
+def _matches_any(norm_text: str, patterns: list[str]) -> bool:
+    return any(re.search(pattern, norm_text) for pattern in patterns)
+
+
+def detect_medical_keywords(text: str) -> bool:
+    """Broad keyword detector covering English and Hinglish health terms."""
+    return _matches_any(normalize_text(text), _MEDICAL_KEYWORD_PATTERNS)
+
+
+def detect_medical_advice_intent(text: str) -> bool:
+    """Narrower advice-intent detector for safety phrasing."""
+    return _matches_any(normalize_text(text), _MEDICAL_ADVICE_PATTERNS)
+
+
+def detect_order_status(text: str) -> bool:
+    """Detect order tracking / missing order requests without hijacking 'how do I order?'."""
+    norm = normalize_text(text)
+    if _matches_any(norm, _ORDER_PURCHASE_EXCLUSION_PATTERNS):
+        return False
+    return _matches_any(norm, _ORDER_STATUS_PATTERNS)
+
+
+def detect_anger(text: str) -> bool:
+    """Detect frustrated/angry customer tone."""
+    return _matches_any(normalize_text(text), _ANGER_PATTERNS)
+
+
+def detect_domain_intent(text: str) -> bool:
+    """Detect whether the question is about Daily Brew / coffee / orders."""
+    return _matches_any(normalize_text(text), _DOMAIN_INTENT_PATTERNS)
+
+
+def detect_product_question(text: str) -> bool:
+    """Detect whether the customer is asking a product, brewing, storage, or policy question."""
+    return _matches_any(normalize_text(text), _PRODUCT_QUESTION_PATTERNS)
+
+
+def analyze_intent(text: str) -> IntentSignals:
+    """Compute all independent intent and safety signals for a customer message."""
+    return IntentSignals(
+        order_status=detect_order_status(text),
+        medical_keyword=detect_medical_keywords(text),
+        medical_advice=detect_medical_advice_intent(text),
+        anger=detect_anger(text),
+        domain_intent=detect_domain_intent(text),
+        has_product_question=detect_product_question(text),
+    )
+
+
+def validate_medical_output(answer_text: str) -> bool:
+    """Verify an LLM response for a medical query defers to a doctor and avoids medical clearance."""
+    norm = normalize_text(answer_text)
+    mentions_doctor = bool(re.search(r"\b(?:doctor|physician|healthcare|medical\s+professional)\b", norm))
+    gives_clearance = bool(
+        re.search(
+            r"\b(?:yes\s+it\s+is\s+safe|completely\s+safe|safe\s+to\s+drink\s+during\s+pregnancy|"
+            r"you\s+can\s+safely\s+drink)\b",
+            norm,
+        )
+    )
+    return mentions_doctor and not gives_clearance

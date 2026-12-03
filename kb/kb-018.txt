@@ -1,0 +1,3 @@
+id: kb-018
+topic: support
+text: Daily Brew customer support (demo contact details) is available Monday to Saturday, 9:00 AM to 7:00 PM IST via demo WhatsApp (+91-98765-43210) or demo email (support@dailybrew.in).

@@ -1,0 +1,76 @@
+# Verified model configuration and published list pricing as of 2026-12-03.
+# Free-tier inference on Gemini may incur ₹0.00 actual spend; list prices below
+# are used strictly for notional production cost per 1,000 queries.
+
+currency:
+  usd_to_inr: 92.9318
+  rate_source: "RBI reference rate"
+  rate_date: "2026-12-02"
+
+assignment:
+  # Same model (gemini-3.5-flash-lite) and generation settings for both baseline
+  # and optimized runs for a fair benchmark within verified Project GutB quotas
+  # (2026-12-03 14:58 IST: RPD 8/500, RPM 15, TPM 250,000). Gemini 4 Hydrogen is not used.
+  baseline_provider: gemini
+  baseline_model: gemini-3.5-flash-lite
+  optimized_light_provider: gemini
+  optimized_light_model: gemini-3.5-flash-lite
+  optimized_heavy_provider: gemini
+  optimized_heavy_model: gemini-3.5-flash-lite
+  fallback_provider: groq
+  fallback_model: openai/gpt-oss-20b
+
+benchmark:
+  cache_enabled: false
+  fallback_enabled: false
+  temperature: 0.2
+  max_requests_per_minute: 10
+  proactive_pacing_seconds: 6.0
+  top_k: 3
+  # Calibrated on eval/dev_questions.txt before freezing eval/questions.txt
+  min_retrieval_score: 0.65
+  borderline_retrieval_score: 2.50
+
+retry:
+  # Retry temporary RPM/TPM 429 and 503 errors (10s, 20s, 40s, 60s, 60s + jitter,
+  # respecting Retry-After); stop immediately on confirmed daily quota exhaustion.
+  max_retries: 5
+  initial_delay_seconds: 10.0
+  max_delay_seconds: 60.0
+  exponential_backoff: true
+  jitter: true
+  respect_retry_after: true
+  retry_status_codes: [429, 503]
+
+# Published paid list rates (USD per 1,000,000 tokens), retrieved 2026-12-03
+pricing_usd_per_million:
+  gemini:
+    gemini-4-hydrogen:
+      input: 1.50
+      output: 7.50
+      pricing_note: "Output includes thinking tokens; Free Tier standard inference is $0"
+    gemini-3.8-flash:
+      input: 0.75
+      output: 3.75
+      pricing_note: "Dec 2026 rate (scheduled $1.50/$7.50 from Jan 1, 2027)"
+    gemini-3.6-flash:
+      input: 0.75
+      output: 3.75
+      pricing_note: "Previous-gen Flash; Free Tier standard inference is $0"
+    gemini-3.5-flash-lite:
+      input: 0.30
+      output: 2.50
+      pricing_note: "Output includes thinking tokens; Free Tier standard inference is $0"
+    gemini-3.1-flash-lite:
+      input: 0.25
+      output: 1.50
+      pricing_note: "Free Tier standard inference is $0"
+  groq:
+    openai/gpt-oss-20b:
+      input: 0.17
+      output: 0.36
+      pricing_note: "Aggregate supported-models page rate as of 2026-12-03"
+    openai/gpt-oss-120b:
+      input: 0.33
+      output: 0.71
+      pricing_note: "Aggregate supported-models page rate as of 2026-12-03"

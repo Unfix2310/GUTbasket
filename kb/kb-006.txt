@@ -1,0 +1,3 @@
+id: kb-006
+topic: products
+text: Daily Brew sells Ready-to-Drink Cold Brew (Classic and Hazelnut in 200 ml bottles and 6-packs), Roasted Arabica Coffee Beans (250 g packs, whole bean or coarse/medium grind), and Freeze-Dried Instant Coffee (100 g jars). We do not sell tea, coffee pods, or syrups.
