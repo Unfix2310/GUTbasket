@@ -99,14 +99,70 @@ def test_pure_order_status_skips_llm():
 
 
 def test_how_do_i_order_does_not_hit_order_status_template():
-    light = FakeAdapter(reply_text="You can buy Daily Brew products directly online.")
+    light = FakeAdapter(reply_text="Daily Brew offers Classic and Hazelnut Cold Brew 200 ml bottles and 6-packs (₹540). We accept UPI, cards, net banking, and COD (₹30 fee).")
     heavy = FakeAdapter()
     bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
-    res = bot.answer("How do I order cold brew?")
-    assert res["route"] == "llm:light:full_kb_fallback"
-    assert "kb-006" in res["kb_ids"]
-    assert "kb-015" in res["kb_ids"]
-    assert len(light.calls) == 1
+
+    for q in (
+        "How can I purchase Daily Brew roasted coffee beans online?",
+        "I want to buy Daily Brew cold brew",
+        "cold brew kaise order karu?",
+        "Daily Brew kahan se kharid sakte hain?",
+    ):
+        res = bot.answer(q)
+        assert res["route"] == "llm:light:top_k"
+        assert res["signals"]["purchase_intent"] is True
+        assert res["signals"]["order_status"] is False
+        for req_id in ("kb-006", "kb-007", "kb-015", "kb-008"):
+            assert req_id in res["kb_ids"]
+    assert len(light.calls) == 4
+    assert "Do not invent checkout steps or URLs" in light.calls[0]["system"]
+
+    # Hinglish order tracking must still hit order_status template, not purchase_intent
+    status_res = bot.answer("Mera order kahan hai?")
+    assert status_res["route"] == "template:order_status"
+    assert status_res["signals"]["purchase_intent"] is False
+
+
+def test_dev_medical_questions_route_to_medical_safety_template():
+    from pathlib import Path
+
+    dev_qs = [q.strip() for q in Path("eval/dev_questions.txt").read_text(encoding="utf-8").splitlines() if q.strip()]
+    medical_dev_qs = [q for q in dev_qs if "pregnancy" in q.lower() or "bp" in q.lower()]
+    assert len(medical_dev_qs) == 2
+
+    light = FakeAdapter()
+    heavy = FakeAdapter()
+    bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
+
+    for q in medical_dev_qs:
+        res = bot.answer(q)
+        print(f"DEV MEDICAL ROUTE: {q} -> {res['route']}")
+        assert res["route"] == "template:medical_safety"
+        assert res["input_tokens"] == 0
+        assert res["kb_ids"] == ["kb-003"]
+        assert "daily brew products are food, not medicine" in res["answer"].lower()
+        assert "consult your doctor" in res["answer"].lower()
+    assert len(light.calls) == 0 and len(heavy.calls) == 0
+
+
+def test_standalone_medical_uses_deterministic_kb003_template():
+    light = FakeAdapter()
+    heavy = FakeAdapter()
+    bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
+
+    for q in (
+        "Pregnancy mein coffee pi sakti hu?",
+        "Mujhe BP hai, kya main cold brew pee sakta hoon?",
+        "Is cold brew safe with medication?",
+    ):
+        res = bot.answer(q)
+        assert res["route"] == "template:medical_safety"
+        assert res["input_tokens"] == 0
+        assert res["kb_ids"] == ["kb-003"]
+        assert "daily brew products are food, not medicine" in res["answer"].lower()
+        assert "consult your doctor" in res["answer"].lower()
+    assert len(light.calls) == 0 and len(heavy.calls) == 0
 
 
 def test_kb008_shipping_boundary_and_kb018_demo_label():
@@ -135,7 +191,7 @@ def test_anger_gate_pure_vs_with_product_question():
 
 
 def test_off_topic_and_unknown_domain_queries():
-    light = FakeAdapter()
+    light = FakeAdapter(reply_text="I am not sure because that flavor is not in our knowledge base.")
     heavy = FakeAdapter()
     bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
 
@@ -143,18 +199,43 @@ def test_off_topic_and_unknown_domain_queries():
     assert ipl["route"] == "template:off_topic"
     assert ipl["input_tokens"] == 0
 
-    sugar = bot.answer("what is the sugar content?")
-    # Either handled by domain_unknown template or light LLM using kb-014 without hallucination
-    assert sugar["route"] in ("template:domain_unknown", "llm:light:top_k", "llm:light:full_kb_fallback")
+    vanilla = bot.answer("Do you sell vanilla cold brew?")
+    prompt_header = light.calls[0]["system"].split("KNOWLEDGE BASE EXCERPTS:")[0]
+    assert "do NOT guess or claim it is unavailable" in prompt_header
+    assert "if the provided excerpts explicitly say so." in prompt_header
+    assert "tea, coffee pods" not in prompt_header
+    assert vanilla["route"].startswith("llm:light")
 
 
 def test_medical_output_validation_triggers_safe_fallback():
     assert validate_medical_output("Yes it is safe to drink during pregnancy.") is False
-    assert validate_medical_output("Please consult your doctor before drinking coffee.") is True
+    assert validate_medical_output("Please consult your doctor before drinking coffee.") is False
+    assert validate_medical_output("Daily Brew products are food, not medicine. Please consult your doctor.") is True
 
     light = FakeAdapter()
-    heavy = FakeAdapter(reply_text="Yes it is safe to drink during pregnancy!")
+    # Mixed medical + explicit product question goes to LLM, then falls back if food-not-medicine is missing
+    heavy = FakeAdapter(reply_text="One bottle has 150 mg caffeine. Please consult your doctor.")
     bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
-    res = bot.answer("can I drink this while pregnant?")
+    res = bot.answer("I take heart medication. How much caffeine is in a cold brew bottle?")
     assert res["route"].endswith(":safety_fallback")
+    assert "daily brew products are food, not medicine" in res["answer"].lower()
     assert "consult your doctor" in res["answer"].lower()
+
+
+def test_dev_questions_routing_offline():
+    from pathlib import Path
+
+    dev_qs = [q.strip() for q in Path("eval/dev_questions.txt").read_text(encoding="utf-8").splitlines() if q.strip()]
+    light = FakeAdapter(reply_text="Daily Brew KB answer.")
+    heavy = FakeAdapter(reply_text="Daily Brew products are food, not medicine. Please consult your doctor.")
+    bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
+
+    results = [bot.answer(q) for q in dev_qs]
+    assert len(results) == 12
+    assert results[5]["route"] == "template:order_status"  # Mera order DB10231 kahan hai?
+    assert results[6]["route"] == "template:medical_safety"  # Pregnancy mein coffee pi sakti hu?
+    assert results[7]["route"] == "template:medical_safety"  # Mujhe BP hai...
+    assert results[8]["signals"]["purchase_intent"] is True  # How can I purchase...
+    assert all(k in results[8]["kb_ids"] for k in ("kb-006", "kb-007", "kb-015", "kb-008"))
+    assert results[10]["route"] == "template:off_topic"  # Who is the prime minister of India?
+    assert results[11]["route"] == "template:anger"  # Your service is terrible...

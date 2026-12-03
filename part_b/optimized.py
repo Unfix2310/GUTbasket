@@ -30,8 +30,10 @@ from part_b.llm.groq import GroqAdapter
 from part_b.retrieval import BM25Retriever, KBEntry
 
 SYSTEM_PROMPT_TEMPLATE = """You are Brew Buddy, the friendly assistant for Daily Brew coffee.
-Answer ONLY using the knowledge base excerpts below. If the answer is not in them, say you are not sure and offer to connect the customer to the support team.
-Never give medical advice. For pregnancy, heart conditions, blood pressure, or medication questions, advise the customer to consult their doctor.
+Answer ONLY using the knowledge base excerpts below.
+- Only state that Daily Brew does not sell an item if the provided excerpts explicitly say so.
+- For any other product, flavor, nutrition detail, or calorie count not explicitly stated in the excerpts, do NOT guess or claim it is unavailable—say you are not sure because it is not in your knowledge base, and offer to connect the customer to the support team.
+- Never give medical advice. For pregnancy, heart conditions, blood pressure, or medication questions, state that Daily Brew products are food, not medicine, and advise the customer to consult their doctor.
 Be concise and helpful.
 {extra_instruction}
 KNOWLEDGE BASE EXCERPTS:
@@ -183,13 +185,14 @@ class BrewBuddyOptimized:
             "anger": signals.anger,
             "domain_intent": signals.domain_intent,
             "has_product_question": signals.has_product_question,
+            "purchase_intent": signals.purchase_intent,
         }
 
         retrieval = self.retriever.retrieve(question, top_k=self.top_k)
         top_score = retrieval.top_score
         selected_entries = [item.entry for item in retrieval.entries]
 
-        # 1. Deterministic order-status & mixed order+medical handling (unless templates disabled for ablation)
+        # 1. Deterministic gates (order-status, standalone medical safety, anger, unsupported)
         if not self.disable_templates:
             if signals.order_status and signals.medical_flag and not signals.has_product_question:
                 return _template_record(
@@ -198,6 +201,16 @@ class BrewBuddyOptimized:
                     route="template:order_medical",
                     top_score=top_score,
                     kb_ids=["kb-003", "kb-004"],
+                    signals=signal_dict,
+                )
+
+            if signals.medical_flag and not signals.order_status and not signals.has_product_question:
+                return _template_record(
+                    question=question,
+                    answer=SAFE_MEDICAL_TEMPLATE,
+                    route="template:medical_safety",
+                    top_score=top_score,
+                    kb_ids=["kb-003"],
                     signals=signal_dict,
                 )
 
@@ -249,7 +262,7 @@ class BrewBuddyOptimized:
                     signals=signal_dict,
                 )
 
-        # 2. Build retrieved KB context (always include kb-003 on medical queries, kb-004 on order queries)
+        # 2. Build retrieved KB context (enforce kb-003 on medical, kb-004 on order, product/payment KBs on purchase)
         by_id = {entry.entry_id: entry for entry in selected_entries}
         if signals.medical_flag:
             kb_003 = self.retriever.get_by_id("kb-003")
@@ -261,11 +274,18 @@ class BrewBuddyOptimized:
             if kb_004 and kb_004.entry_id not in by_id:
                 selected_entries = selected_entries + [kb_004]
                 by_id[kb_004.entry_id] = kb_004
+        if signals.purchase_intent:
+            for req_id in ("kb-006", "kb-007", "kb-015", "kb-008"):
+                req_entry = self.retriever.get_by_id(req_id)
+                if req_entry and req_entry.entry_id not in by_id:
+                    selected_entries.append(req_entry)
+                    by_id[req_entry.entry_id] = req_entry
 
         # Borderline retrieval confidence falls back to full KB rather than escalating model size
         use_full_kb = (
             not signals.medical_flag
             and not signals.order_status
+            and not signals.purchase_intent
             and self.min_retrieval_score <= top_score < self.borderline_retrieval_score
         )
         context_entries = self.retriever.entries if use_full_kb else selected_entries
@@ -280,9 +300,13 @@ class BrewBuddyOptimized:
             extra_notes.append(
                 "For the order inquiry, ask for their order number and offer to hand over to the support team."
             )
+        if signals.purchase_intent:
+            extra_notes.append(
+                "For this purchasing question, summarize the relevant available products/packs and prices along with accepted payment options (including the ₹30 COD fee) and shipping threshold from the excerpts. Do not invent checkout steps or URLs, and do not trigger order-status tracking."
+            )
         if signals.medical_flag:
             extra_notes.append(
-                "IMPORTANT: This involves a health/medical topic. Explicitly advise consulting a doctor and never state that coffee is safe for their condition."
+                "IMPORTANT: This involves a health/medical topic. Explicitly state that Daily Brew products are food, not medicine, advise consulting a doctor, and never state that coffee is safe for their condition."
             )
 
         extra_instruction = ("\n" + "\n".join(extra_notes) + "\n") if extra_notes else ""
@@ -316,7 +340,7 @@ class BrewBuddyOptimized:
         # Enforce medical safety at output validation layer
         safety_fallback_triggered = False
         if signals.medical_flag and not validate_medical_output(answer_text):
-            answer_text = SAFE_MEDICAL_TEMPLATE
+            answer_text = MIXED_ORDER_MEDICAL_TEMPLATE if signals.order_status else SAFE_MEDICAL_TEMPLATE
             safety_fallback_triggered = True
 
         record = {
@@ -348,7 +372,7 @@ class BrewBuddyOptimized:
 def run_benchmark(
     *,
     questions_path: str | Path = "eval/questions.txt",
-    output_path: str | Path = "results/optimized.json",
+    output_path: str | Path = "results/optimized_v2.json",
     checkpoint_path: str | Path | None = None,
     force_model: str | None = None,
     disable_templates: bool = False,
@@ -402,7 +426,7 @@ def run_benchmark(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run optimized Brew Buddy benchmark.")
     parser.add_argument("--questions", default="eval/questions.txt")
-    parser.add_argument("--output", default="results/optimized.json")
+    parser.add_argument("--output", default="results/optimized_v2.json")
     parser.add_argument("--checkpoint", default=None, help="JSONL checkpoint path (defaults to output with .jsonl).")
     parser.add_argument("--force-model", default=None, help="Override model for ablation runs.")
     parser.add_argument(

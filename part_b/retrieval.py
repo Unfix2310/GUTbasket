@@ -39,6 +39,16 @@ ALIASES: dict[str, list[str]] = {
     "discount": ["promo code", "offer", "brew15"],
     "fridge": ["refrigerated", "refrigerator"],
     "last": ["fresh", "days", "months", "finish"],
+    "how to order": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "do i order": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "can i order": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "buy": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "purchase": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "kaise order": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "order kaise": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "kahan se": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "kharid": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
+    "kharidna": ["products", "pack", "pricing", "payment", "upi", "cod", "shipping"],
 }
 
 _STOPWORDS = frozenset(

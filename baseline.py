@@ -1,7 +1,9 @@
 # baseline.py: the naive version. Sends the WHOLE knowledge base every time.
+import argparse
 import glob
 import json
 import os
+from pathlib import Path
 import time
 
 from part_b.checkpoint import (
@@ -114,6 +116,7 @@ def run_baseline(
             ckpt.flush()
 
     results = [completed[q] for q in questions]
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
     if mirror_path:
@@ -124,5 +127,25 @@ def run_baseline(
     return results
 
 
+def build_parser():
+    parser = argparse.ArgumentParser(description="Run baseline Brew Buddy benchmark.")
+    parser.add_argument("--questions", default="eval/questions.txt")
+    parser.add_argument("--output", default="results_baseline.json")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    if args.output == "results_baseline.json":
+        return run_baseline(questions_path=args.questions)
+    custom_ckpt = str(Path(args.output).with_suffix(".jsonl"))
+    return run_baseline(
+        questions_path=args.questions,
+        checkpoint_path=custom_ckpt,
+        output_path=args.output,
+        mirror_path=None,
+    )
+
+
 if __name__ == "__main__":
-    run_baseline()
+    main()

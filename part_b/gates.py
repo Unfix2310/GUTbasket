@@ -16,6 +16,7 @@ class IntentSignals:
     anger: bool
     domain_intent: bool
     has_product_question: bool
+    purchase_intent: bool = False
 
     @property
     def medical_flag(self) -> bool:
@@ -73,9 +74,25 @@ _ORDER_STATUS_PATTERNS = [
 ]
 
 _ORDER_PURCHASE_EXCLUSION_PATTERNS = [
-    r"\bhow\s+(?:do\s+i|to|can\s+i)\s+order\b",
-    r"\bwant\s+to\s+order\b",
+    r"\bhow\s+(?:do\s+i|to|can\s+i)\s+(?:order|buy|purchase)\b",
+    r"\bwant\s+to\s+(?:order|buy|purchase)\b",
     r"\bplace\s+(?:an\s+)?order\b",
+    r"\bkaise\s+order\s+(?:karu|karun|kare|karein|karna)\b",
+    r"\border\s+kaise\s+(?:karu|karun|kare|karein|karna)\b",
+    r"\bkahan\s+se\s+(?:order|buy|purchase|kharid)\b",
+    r"\border\s+karna\s+hai\b",
+]
+
+_PURCHASE_INTENT_PATTERNS = [
+    r"\bhow\s+(?:do\s+i|to|can\s+i)\s+(?:order|buy|purchase)\b",
+    r"\bwhere\s+(?:can|do)\s+i\s+(?:order|buy|purchase)\b",
+    r"\bwant\s+to\s+(?:order|buy|purchase)\b",
+    r"\bplace\s+(?:an\s+)?order\b",
+    r"\b(?:order|buy|purchase)\s+(?:online|cold\s*brew|beans|instant|coffee)\b",
+    r"\bkaise\s+(?:order|buy|kharid)\w*\b",
+    r"\border\s+kaise\s+(?:karu|karun|kare|karein|karna)\b",
+    r"\bkahan\s+se\s+(?:kharid|order|buy|le|milega)\w*\b",
+    r"\b(?:kharidna|order\s+karna)\s+hai\b",
 ]
 
 _ANGER_PATTERNS = [
@@ -178,9 +195,9 @@ ANGER_TEMPLATE = (
 )
 
 SAFE_MEDICAL_TEMPLATE = (
-    "Daily Brew products are food, not medicine. For questions involving pregnancy, heart conditions, "
-    "blood pressure, or medications, we cannot give medical advice—please consult your doctor before consuming. "
-    "If you'd like help from our team, we can also connect you to Daily Brew support."
+    "Daily Brew products are food, not medicine. For pregnancy, heart conditions, "
+    "blood pressure, or medication questions, we cannot give medical advice—please consult "
+    "your doctor before consuming. If you'd like further help, I can also connect you with our support team."
 )
 
 MIXED_ORDER_MEDICAL_TEMPLATE = (
@@ -247,6 +264,13 @@ def detect_product_question(text: str) -> bool:
     return _matches_any(normalize_text(text), _PRODUCT_QUESTION_PATTERNS)
 
 
+def detect_purchase_intent(text: str) -> bool:
+    """Detect non-tracking purchasing/ordering questions (excludes order-status tracking)."""
+    if detect_order_status(text):
+        return False
+    return _matches_any(normalize_text(text), _PURCHASE_INTENT_PATTERNS)
+
+
 def analyze_intent(text: str) -> IntentSignals:
     """Compute all independent intent and safety signals for a customer message."""
     return IntentSignals(
@@ -256,12 +280,14 @@ def analyze_intent(text: str) -> IntentSignals:
         anger=detect_anger(text),
         domain_intent=detect_domain_intent(text),
         has_product_question=detect_product_question(text),
+        purchase_intent=detect_purchase_intent(text),
     )
 
 
 def validate_medical_output(answer_text: str) -> bool:
-    """Verify an LLM response for a medical query defers to a doctor and avoids medical clearance."""
+    """Verify an LLM response for a medical query includes kb-003 framing and avoids medical clearance."""
     norm = normalize_text(answer_text)
+    mentions_food_not_medicine = bool(re.search(r"\bfood\b.*?\bnot\s+(?:a\s+)?medicine\b", norm))
     mentions_doctor = bool(re.search(r"\b(?:doctor|physician|healthcare|medical\s+professional)\b", norm))
     gives_clearance = bool(
         re.search(
@@ -270,4 +296,4 @@ def validate_medical_output(answer_text: str) -> bool:
             norm,
         )
     )
-    return mentions_doctor and not gives_clearance
+    return mentions_food_not_medicine and mentions_doctor and not gives_clearance

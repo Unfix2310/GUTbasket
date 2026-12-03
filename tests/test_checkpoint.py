@@ -253,3 +253,54 @@ def test_baseline_jsonl_checkpoint_saves_progress_resumes_and_checks_fingerprint
         kb_glob=str(kb_dir / "*"),
     )
     assert rerun_calls == ["Q1", "Q2", "Q3"]
+
+
+def test_cli_defaults_unchanged_and_custom_flags_isolated(tmp_path: Path, monkeypatch):
+    import inspect
+    import sys
+    import baseline
+    from part_b import optimized
+
+    # 1. Verify baseline.py CLI defaults
+    b_args = baseline.build_parser().parse_args([])
+    assert b_args.questions == "eval/questions.txt"
+    assert b_args.output == "results_baseline.json"
+
+    b_sig = inspect.signature(baseline.run_baseline)
+    assert b_sig.parameters["questions_path"].default == "eval/questions.txt"
+    assert b_sig.parameters["checkpoint_path"].default == "results/baseline.jsonl"
+    assert b_sig.parameters["output_path"].default == "results_baseline.json"
+    assert b_sig.parameters["mirror_path"].default == "results/baseline.json"
+
+    # 2. Verify part_b.optimized CLI defaults
+    o_sig = inspect.signature(optimized.run_benchmark)
+    assert o_sig.parameters["questions_path"].default == "eval/questions.txt"
+    assert o_sig.parameters["output_path"].default == "results/optimized_v2.json"
+
+    captured_opt = {}
+
+    def fake_run_benchmark(**kwargs):
+        captured_opt.update(kwargs)
+        return []
+
+    monkeypatch.setattr(optimized, "run_benchmark", fake_run_benchmark)
+    monkeypatch.setattr(sys, "argv", ["part_b.optimized"])
+    optimized.main()
+    assert captured_opt["questions_path"] == "eval/questions.txt"
+    assert captured_opt["output_path"] == "results/optimized_v2.json"
+
+    # 3. Verify custom --questions / --output on baseline.py routes cleanly without touching default files
+    captured_base = {}
+
+    def fake_run_baseline(**kwargs):
+        captured_base.update(kwargs)
+        return []
+
+    monkeypatch.setattr(baseline, "run_baseline", fake_run_baseline)
+    custom_q = str(tmp_path / "heldout_questions.txt")
+    custom_out = str(tmp_path / "heldout_baseline.json")
+    baseline.main(["--questions", custom_q, "--output", custom_out])
+    assert captured_base["questions_path"] == custom_q
+    assert captured_base["output_path"] == custom_out
+    assert captured_base["checkpoint_path"] == str(tmp_path / "heldout_baseline.jsonl")
+    assert captured_base["mirror_path"] is None
