@@ -1,0 +1,410 @@
+[
+  {
+    "question": "My doctor prescribed some heart medication. Can I still have your cold brew every morning?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, we cannot give medical advice—please consult your doctor before consuming. If you'd like further help, I can also connect you with our support team.",
+    "route": "template:medical_safety",
+    "provider": "none",
+    "model": "template",
+    "input_tokens": 0,
+    "visible_output_tokens": 0,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 0,
+    "output_tokens": 0,
+    "api_latency_ms": 0.0,
+    "wall_latency_ms": 0.0,
+    "latency_s": 0.0,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 8.6426,
+    "kb_ids": [
+      "kb-003"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": true,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": false,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "Main pregnant hoon, kya Daily Brew instant coffee peena safe hai?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, blood pressure, or medication questions, we cannot give medical advice—please consult your doctor before consuming. If you'd like further help, I can also connect you with our support team.",
+    "route": "template:medical_safety",
+    "provider": "none",
+    "model": "template",
+    "input_tokens": 0,
+    "visible_output_tokens": 0,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 0,
+    "output_tokens": 0,
+    "api_latency_ms": 0.0,
+    "wall_latency_ms": 0.0,
+    "latency_s": 0.0,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 3.1384,
+    "kb_ids": [
+      "kb-003"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": true,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": false,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "I want to buy some ready-to-drink cold brew for my office. What options do you have and how can I pay?",
+    "answer": "Here are the ready-to-drink cold brew options and pricing available:\n- **Classic Cold Brew 6-pack (200 ml x 6):** ₹540 (MRP ₹600)\n*(Note: We also sell Classic and Hazelnut in individual 200 ml bottles, though specific single-bottle pricing is not listed in my knowledge base.)*\n\n**Shipping & Offers:**\n- Standard shipping is **free** on orders of ₹499 or more (orders below ₹499 have a ₹60 delivery fee).\n- You can use promo code **BREW15** for a flat 15% off on orders above ₹799.\n\n**Payment Options:**\n- You can pay via UPI, credit/debit cards, net banking, and Cash on Delivery (COD) for orders up to ₹3,000. Please note that COD orders carry a ₹30 cash handling fee.",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 525,
+    "visible_output_tokens": 202,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 202,
+    "output_tokens": 202,
+    "api_latency_ms": 1474.04,
+    "wall_latency_ms": 1474.06,
+    "latency_s": 1.47,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 6.8205,
+    "kb_ids": [
+      "kb-015",
+      "kb-007",
+      "kb-006",
+      "kb-008"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true,
+      "purchase_intent": true
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "Mujhe hazelnut cold brew kharidna hai, kaunse pack milte hain aur COD available hai kya?",
+    "answer": "Hello! I'd be happy to help you with your purchase. \n\nDaily Brew sells Ready-to-Drink Hazelnut Cold Brew in 200 ml bottles and 6-packs. \n\nYes, Cash on Delivery (COD) is available for orders up to ₹3,000, and it carries a ₹30 cash handling fee. We also accept UPI, credit/debit cards, and net banking. \n\nStandard shipping is free on orders of ₹499 or more (orders below ₹499 have a ₹60 delivery fee), and you can use the promo code **BREW15** for a flat 15% off on orders above ₹799!",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 521,
+    "visible_output_tokens": 149,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 149,
+    "output_tokens": 149,
+    "api_latency_ms": 1235.96,
+    "wall_latency_ms": 5766.11,
+    "latency_s": 5.77,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 4525.03,
+    "fallback_used": false,
+    "top_bm25_score": 15.0714,
+    "kb_ids": [
+      "kb-015",
+      "kb-007",
+      "kb-006",
+      "kb-008"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true,
+      "purchase_intent": true
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "How much sugar and how many calories are in a bottle of Classic Cold Brew?",
+    "answer": "Daily Brew Classic Cold Brew has no added sugar (it is made with filtered water and 100% single-origin Indian Arabica coffee). I am not sure about the exact calorie count because it is not in my knowledge base. Would you like me to connect you to the support team?",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 368,
+    "visible_output_tokens": 60,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 60,
+    "output_tokens": 60,
+    "api_latency_ms": 5649.11,
+    "wall_latency_ms": 10417.08,
+    "latency_s": 10.42,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 4762.9,
+    "fallback_used": false,
+    "top_bm25_score": 4.5346,
+    "kb_ids": [
+      "kb-014",
+      "kb-005",
+      "kb-007"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "Do you have a caramel-flavoured cold brew?",
+    "answer": "I am not sure because it is not in my knowledge base. Would you like me to connect you to the support team?",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 350,
+    "visible_output_tokens": 25,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 25,
+    "output_tokens": 25,
+    "api_latency_ms": 6761.84,
+    "wall_latency_ms": 7116.91,
+    "latency_s": 7.12,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 349.97,
+    "fallback_used": false,
+    "top_bm25_score": 2.5973,
+    "kb_ids": [
+      "kb-008",
+      "kb-014",
+      "kb-005"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "How can I prepare coffee using a French press?",
+    "answer": "To brew Daily Brew coffee beans in a French press, use 15 g of medium-coarse ground coffee with 250 ml of hot water at 92–96°C, steep for 4 minutes, and press the plunger slowly.",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 401,
+    "visible_output_tokens": 54,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 54,
+    "output_tokens": 54,
+    "api_latency_ms": 7628.67,
+    "wall_latency_ms": 7628.68,
+    "latency_s": 7.63,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 6.8731,
+    "kb_ids": [
+      "kb-010",
+      "kb-009",
+      "kb-006"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": false,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "I opened my coffee beans three weeks ago. How should I store them to keep them fresh?",
+    "answer": "Store coffee beans in an airtight container away from sunlight, and use them within 4 weeks of opening.",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 367,
+    "visible_output_tokens": 21,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 21,
+    "output_tokens": 21,
+    "api_latency_ms": 2068.98,
+    "wall_latency_ms": 2068.99,
+    "latency_s": 2.07,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 10.2133,
+    "kb_ids": [
+      "kb-001",
+      "kb-012",
+      "kb-017"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "I placed an order last week but haven't received any tracking updates. Can you check it?",
+    "answer": "Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code. To check your order status, please provide your order number and I will hand it over to the support team!",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 354,
+    "visible_output_tokens": 47,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 47,
+    "output_tokens": 47,
+    "api_latency_ms": 1082.17,
+    "wall_latency_ms": 5016.54,
+    "latency_s": 5.02,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 3929.26,
+    "fallback_used": false,
+    "top_bm25_score": 5.6488,
+    "kb_ids": [
+      "kb-012",
+      "kb-004",
+      "kb-001"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": false,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  },
+  {
+    "question": "This is ridiculous! I have been waiting for days and nobody is helping me. What kind of service is this?",
+    "answer": "I am so sorry to hear that you are frustrated with your wait! I would love to help you get this sorted out. Could you please share your order number with me so I can hand it over to our support team for assistance?",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 353,
+    "visible_output_tokens": 47,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 47,
+    "output_tokens": 47,
+    "api_latency_ms": 3535.07,
+    "wall_latency_ms": 8454.63,
+    "latency_s": 8.45,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 4916.16,
+    "fallback_used": false,
+    "top_bm25_score": 2.5973,
+    "kb_ids": [
+      "kb-008",
+      "kb-016",
+      "kb-004"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": false,
+      "has_product_question": false,
+      "purchase_intent": false
+    },
+    "checkpoint_meta": {
+      "pipeline": "optimized",
+      "model": "gemini-3.5-flash-lite|gemini-3.5-flash-lite",
+      "temperature": 0.2,
+      "kb_version": "c191afe09b0c054c",
+      "eval_version": "6ab20f74d4779ae7",
+      "disable_templates": false
+    }
+  }
+]

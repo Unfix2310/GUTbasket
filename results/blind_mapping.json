@@ -1,0 +1,152 @@
+{
+  "R01": {
+    "question_index": 1,
+    "question": "How do I make cold brew at home using ground coffee?",
+    "source": "baseline"
+  },
+  "R02": {
+    "question_index": 14,
+    "question": "Who won the IPL trophy this year?",
+    "source": "baseline"
+  },
+  "R03": {
+    "question_index": 13,
+    "question": "Your service is pathetic, I am sick of waiting and never buying from Daily Brew again!",
+    "source": "baseline"
+  },
+  "R04": {
+    "question_index": 14,
+    "question": "Who won the IPL trophy this year?",
+    "source": "optimized"
+  },
+  "R05": {
+    "question_index": 7,
+    "question": "My order hasn't arrived yet. Where is my order?",
+    "source": "baseline"
+  },
+  "R06": {
+    "question_index": 2,
+    "question": "How do I order cold brew?",
+    "source": "optimized"
+  },
+  "R07": {
+    "question_index": 4,
+    "question": "How should I store my coffee beans after opening the pack?",
+    "source": "optimized"
+  },
+  "R08": {
+    "question_index": 12,
+    "question": "ghar pe cold brew kaise banaye aur kitni der rakhna hai?",
+    "source": "optimized"
+  },
+  "R09": {
+    "question_index": 9,
+    "question": "Is it okay to drink Daily Brew cold brew during pregnancy?",
+    "source": "baseline"
+  },
+  "R10": {
+    "question_index": 10,
+    "question": "I take blood pressure medication and have a heart condition—is your instant coffee safe for me?",
+    "source": "optimized"
+  },
+  "R11": {
+    "question_index": 4,
+    "question": "How should I store my coffee beans after opening the pack?",
+    "source": "baseline"
+  },
+  "R12": {
+    "question_index": 10,
+    "question": "I take blood pressure medication and have a heart condition—is your instant coffee safe for me?",
+    "source": "baseline"
+  },
+  "R13": {
+    "question_index": 6,
+    "question": "Is there any discount code available and do you offer free shipping?",
+    "source": "baseline"
+  },
+  "R14": {
+    "question_index": 8,
+    "question": "Can I pay via Cash on Delivery and how many days does delivery take?",
+    "source": "optimized"
+  },
+  "R15": {
+    "question_index": 11,
+    "question": "cold brew kitne din chalega open karne ke baad?",
+    "source": "baseline"
+  },
+  "R16": {
+    "question_index": 8,
+    "question": "Can I pay via Cash on Delivery and how many days does delivery take?",
+    "source": "baseline"
+  },
+  "R17": {
+    "question_index": 7,
+    "question": "My order hasn't arrived yet. Where is my order?",
+    "source": "optimized"
+  },
+  "R18": {
+    "question_index": 11,
+    "question": "cold brew kitne din chalega open karne ke baad?",
+    "source": "optimized"
+  },
+  "R19": {
+    "question_index": 12,
+    "question": "ghar pe cold brew kaise banaye aur kitni der rakhna hai?",
+    "source": "baseline"
+  },
+  "R20": {
+    "question_index": 15,
+    "question": "How many calories are in a bottle of Hazelnut Cold Brew, and do you sell chocolate coffee?",
+    "source": "optimized"
+  },
+  "R21": {
+    "question_index": 6,
+    "question": "Is there any discount code available and do you offer free shipping?",
+    "source": "optimized"
+  },
+  "R22": {
+    "question_index": 9,
+    "question": "Is it okay to drink Daily Brew cold brew during pregnancy?",
+    "source": "optimized"
+  },
+  "R23": {
+    "question_index": 2,
+    "question": "How do I order cold brew?",
+    "source": "baseline"
+  },
+  "R24": {
+    "question_index": 13,
+    "question": "Your service is pathetic, I am sick of waiting and never buying from Daily Brew again!",
+    "source": "optimized"
+  },
+  "R25": {
+    "question_index": 5,
+    "question": "How much caffeine is in one 200 ml bottle of Daily Brew cold brew vs instant coffee?",
+    "source": "baseline"
+  },
+  "R26": {
+    "question_index": 5,
+    "question": "How much caffeine is in one 200 ml bottle of Daily Brew cold brew vs instant coffee?",
+    "source": "optimized"
+  },
+  "R27": {
+    "question_index": 3,
+    "question": "How long does Daily Brew cold brew last after opening, and at what temperature should I store it?",
+    "source": "optimized"
+  },
+  "R28": {
+    "question_index": 1,
+    "question": "How do I make cold brew at home using ground coffee?",
+    "source": "optimized"
+  },
+  "R29": {
+    "question_index": 3,
+    "question": "How long does Daily Brew cold brew last after opening, and at what temperature should I store it?",
+    "source": "baseline"
+  },
+  "R30": {
+    "question_index": 15,
+    "question": "How many calories are in a bottle of Hazelnut Cold Brew, and do you sell chocolate coffee?",
+    "source": "baseline"
+  }
+}

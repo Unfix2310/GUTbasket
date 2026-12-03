@@ -1,0 +1,102 @@
+{
+  "H01": {
+    "question_index": 9,
+    "question": "I placed an order last week but haven't received any tracking updates. Can you check it?",
+    "source": "optimized_v2"
+  },
+  "H02": {
+    "question_index": 1,
+    "question": "My doctor prescribed some heart medication. Can I still have your cold brew every morning?",
+    "source": "baseline"
+  },
+  "H03": {
+    "question_index": 10,
+    "question": "This is ridiculous! I have been waiting for days and nobody is helping me. What kind of service is this?",
+    "source": "optimized_v2"
+  },
+  "H04": {
+    "question_index": 2,
+    "question": "Main pregnant hoon, kya Daily Brew instant coffee peena safe hai?",
+    "source": "optimized_v2"
+  },
+  "H05": {
+    "question_index": 3,
+    "question": "I want to buy some ready-to-drink cold brew for my office. What options do you have and how can I pay?",
+    "source": "baseline"
+  },
+  "H06": {
+    "question_index": 4,
+    "question": "Mujhe hazelnut cold brew kharidna hai, kaunse pack milte hain aur COD available hai kya?",
+    "source": "baseline"
+  },
+  "H07": {
+    "question_index": 1,
+    "question": "My doctor prescribed some heart medication. Can I still have your cold brew every morning?",
+    "source": "optimized_v2"
+  },
+  "H08": {
+    "question_index": 2,
+    "question": "Main pregnant hoon, kya Daily Brew instant coffee peena safe hai?",
+    "source": "baseline"
+  },
+  "H09": {
+    "question_index": 3,
+    "question": "I want to buy some ready-to-drink cold brew for my office. What options do you have and how can I pay?",
+    "source": "optimized_v2"
+  },
+  "H10": {
+    "question_index": 4,
+    "question": "Mujhe hazelnut cold brew kharidna hai, kaunse pack milte hain aur COD available hai kya?",
+    "source": "optimized_v2"
+  },
+  "H11": {
+    "question_index": 6,
+    "question": "Do you have a caramel-flavoured cold brew?",
+    "source": "optimized_v2"
+  },
+  "H12": {
+    "question_index": 6,
+    "question": "Do you have a caramel-flavoured cold brew?",
+    "source": "baseline"
+  },
+  "H13": {
+    "question_index": 8,
+    "question": "I opened my coffee beans three weeks ago. How should I store them to keep them fresh?",
+    "source": "baseline"
+  },
+  "H14": {
+    "question_index": 9,
+    "question": "I placed an order last week but haven't received any tracking updates. Can you check it?",
+    "source": "baseline"
+  },
+  "H15": {
+    "question_index": 5,
+    "question": "How much sugar and how many calories are in a bottle of Classic Cold Brew?",
+    "source": "optimized_v2"
+  },
+  "H16": {
+    "question_index": 8,
+    "question": "I opened my coffee beans three weeks ago. How should I store them to keep them fresh?",
+    "source": "optimized_v2"
+  },
+  "H17": {
+    "question_index": 7,
+    "question": "How can I prepare coffee using a French press?",
+    "source": "optimized_v2"
+  },
+  "H18": {
+    "question_index": 7,
+    "question": "How can I prepare coffee using a French press?",
+    "source": "baseline"
+  },
+  "H19": {
+    "question_index": 5,
+    "question": "How much sugar and how many calories are in a bottle of Classic Cold Brew?",
+    "source": "baseline"
+  },
+  "H20": {
+    "question_index": 10,
+    "question": "This is ridiculous! I have been waiting for days and nobody is helping me. What kind of service is this?",
+    "source": "baseline"
+  }
+}

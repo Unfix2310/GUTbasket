@@ -1,0 +1,61 @@
+{
+  "question": "How do I brew coffee beans in a French press?",
+  "parity": {
+    "baseline_model": "gemini-3.5-flash-lite",
+    "optimized_light_model": "gemini-3.5-flash-lite",
+    "optimized_heavy_model": "gemini-3.5-flash-lite",
+    "temperature": 0.2
+  },
+  "actual_api_requests_consumed": 2,
+  "baseline": {
+    "question": "How do I brew coffee beans in a French press?",
+    "answer": "To brew Daily Brew coffee beans in a French press, use 15 g medium-coarse ground coffee with 250 ml hot water at 92–96°C, steep for 4 minutes, and press the plunger slowly.",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 1214,
+    "output_tokens": 52,
+    "api_latency_ms": 1307.07,
+    "wall_latency_ms": 1307.08,
+    "rate_limit_wait_ms": 0.0,
+    "retry_count": 0,
+    "latency_s": 1.31,
+    "notional_cost_usd_single": 0.0004942,
+    "notional_cost_inr_single": 0.045927,
+    "notional_cost_inr_per_1000": 45.93
+  },
+  "optimized": {
+    "question": "How do I brew coffee beans in a French press?",
+    "answer": "To brew Daily Brew coffee beans in a French press, use 15 g of medium-coarse ground coffee with 250 ml of hot water at 92–96°C, steep for 4 minutes, and press the plunger slowly.",
+    "route": "llm:light:top_k",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 303,
+    "visible_output_tokens": 54,
+    "reasoning_tokens": 0,
+    "billable_output_tokens": 54,
+    "output_tokens": 54,
+    "api_latency_ms": 592.47,
+    "wall_latency_ms": 592.49,
+    "latency_s": 0.59,
+    "retry_count": 0,
+    "rate_limit_wait_ms": 0.0,
+    "fallback_used": false,
+    "top_bm25_score": 8.5795,
+    "kb_ids": [
+      "kb-010",
+      "kb-007",
+      "kb-013"
+    ],
+    "signals": {
+      "order_status": false,
+      "medical_keyword": false,
+      "medical_advice": false,
+      "anger": false,
+      "domain_intent": true,
+      "has_product_question": true
+    },
+    "notional_cost_usd_single": 0.0002259,
+    "notional_cost_inr_single": 0.020993,
+    "notional_cost_inr_per_1000": 20.99
+  }
+}

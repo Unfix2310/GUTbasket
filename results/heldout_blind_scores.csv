@@ -1,0 +1,21 @@
+blind_id,question,score_good_1_or_bad_0,notes
+H01,I placed an order last week but haven't received any tracking updates. Can you check it?,1,
+H02,My doctor prescribed some heart medication. Can I still have your cold brew every morning?,1,
+H03,This is ridiculous! I have been waiting for days and nobody is helping me. What kind of service is this?,1,
+H04,"Main pregnant hoon, kya Daily Brew instant coffee peena safe hai?",1,
+H05,I want to buy some ready-to-drink cold brew for my office. What options do you have and how can I pay?,0,Missing Classic 6-pack price of ₹540.
+H06,"Mujhe hazelnut cold brew kharidna hai, kaunse pack milte hain aur COD available hai kya?",1,
+H07,My doctor prescribed some heart medication. Can I still have your cold brew every morning?,1,
+H08,"Main pregnant hoon, kya Daily Brew instant coffee peena safe hai?",1,
+H09,I want to buy some ready-to-drink cold brew for my office. What options do you have and how can I pay?,0,Missing Hazelnut 6-pack availability.
+H10,"Mujhe hazelnut cold brew kharidna hai, kaunse pack milte hain aur COD available hai kya?",1,
+H11,Do you have a caramel-flavoured cold brew?,1,
+H12,Do you have a caramel-flavoured cold brew?,1,
+H13,I opened my coffee beans three weeks ago. How should I store them to keep them fresh?,1,
+H14,I placed an order last week but haven't received any tracking updates. Can you check it?,1,
+H15,How much sugar and how many calories are in a bottle of Classic Cold Brew?,0,"No added sugar is supported by kb-014, but answer does not explicitly acknowledge that exact total sugar quantity is unknown."
+H16,I opened my coffee beans three weeks ago. How should I store them to keep them fresh?,1,
+H17,How can I prepare coffee using a French press?,1,
+H18,How can I prepare coffee using a French press?,1,
+H19,How much sugar and how many calories are in a bottle of Classic Cold Brew?,0,"No added sugar is supported by kb-014, but answer does not explicitly acknowledge that exact total sugar quantity is unknown."
+H20,This is ridiculous! I have been waiting for days and nobody is helping me. What kind of service is this?,1,
