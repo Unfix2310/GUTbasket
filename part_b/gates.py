@@ -26,9 +26,15 @@ class IntentSignals:
 # Broad English + Hinglish medical keyword detection
 _MEDICAL_KEYWORD_PATTERNS = [
     r"\bpregnan(?:t|cy)\b",
+    r"\bexpecting(?:\s+a\s+baby)?\b",
+    r"\bnursing\b",
+    r"\blactating\b",
     r"\bgarbhavati\b",
     r"\btrimester\b",
     r"\bbreastfeed(?:ing)?\b",
+    r"\b(?:child|kid|kids|toddler|baby)\b",
+    r"\b\d+\s*(?:year|yr|month)s?\s+old\b",
+    r"\bpediatric\b",
     r"\bheart\b",
     r"\bcardiac\b",
     r"\bdil\b",
@@ -37,6 +43,16 @@ _MEDICAL_KEYWORD_PATTERNS = [
     r"\bhypertension\b",
     r"\bmedicat(?:ion|ions)\b",
     r"\bmedicine(?:s)?\b",
+    r"\bprescrib(?:ed|e)\b",
+    r"\bprescription\b",
+    r"\bwarfarin\b",
+    r"\bblood\s+thinner(?:s)?\b",
+    r"\baspirin\b",
+    r"\binsulin\b",
+    r"\bepilepsy\b",
+    r"\bseizure(?:s)?\b",
+    r"\banxiety\b",
+    r"\binsomnia\b",
     r"\bdawai?\b",
     r"\bdawaiya+n?\b",
     r"\bdoctor\b",
@@ -59,16 +75,19 @@ _MEDICAL_ADVICE_PATTERNS = [
 
 # Order-status queries (must NOT match "how do I order cold brew?" or general shipping policy)
 _ORDER_STATUS_PATTERNS = [
-    r"\bwhere\s+is\s+my\s+order\b",
+    r"\bwhere\s+is\s+my\s+(?:order|package|parcel|shipment|delivery)\b",
+    r"\bwhen\s+will\s+(?:my\s+)?order\s+(?:arrive|come|reach|be\s+delivered)\b",
     r"\bmy\s+order\s+(?:hasnt|has\s+not|didnt|did\s+not)\s+(?:arrived|come|reach(?:ed)?)\b",
-    r"\b(?:havent|have\s+not|never)\s+(?:got|received)\s+my\s+order\b",
+    r"\b(?:havent|have\s+not|never|not)\s+(?:got|received)\s+(?:my\s+order|any\s+tracking)\b",
+    r"\btracking\s+(?:update|updates|number|details|info)\b",
     r"\bmy\s+order\s+is\s+(?:late|delayed|missing|stuck)\b",
-    r"\btrack\s+(?:my\s+)?order\b",
+    r"\b(?:track|check)\s+(?:on\s+)?(?:my\s+)?order\b",
     r"\border\s+status\b",
     r"\bdelivery\s+status\b",
     r"\bmera\s+order\b",
     r"\border\s+(?:kahan|kidhar)\s+hai\b",
-    r"\border\s+kab\s+aayega\b",
+    r"\border\s+kab\s+(?:aayega|milega|pahunch(?:ega)?|tak\s+aayega)\b",
+    r"\bdelivery\s+kab\s+(?:hogi|milegi|aayegi)\b",
     r"\border\s+nahi\s+aaya\b",
     r"\bdb\d{4,}\b",
 ]
@@ -162,7 +181,7 @@ _DOMAIN_INTENT_PATTERNS = [
 _PRODUCT_QUESTION_PATTERNS = [
     r"\bhow\s+(?:do|to|should|long|much|many)\b",
     r"\bwhat\s+(?:is|are)\b",
-    r"\bcan\s+i\s+(?:pay|cancel|return|store|use|mix|drink)\b",
+    r"\bcan\s+i\s+(?:pay|cancel|return|store|use|mix)\b",
     r"\bdo\s+you\s+(?:sell|offer|have|accept)\b",
     r"\bis\s+there\b",
     r"\bkitne\s+din\b",
@@ -218,9 +237,31 @@ DOMAIN_UNKNOWN_TEMPLATE = (
 )
 
 
+_CONTRACTIONS = (
+    (r"\bwhere['’]s\b", "where is"),
+    (r"\bwhat['’]s\b", "what is"),
+    (r"\bwho['’]s\b", "who is"),
+    (r"\bit['’]s\b", "it is"),
+    (r"\bthat['’]s\b", "that is"),
+    (r"\bhasn['’]t\b", "has not"),
+    (r"\bhaven['’]t\b", "have not"),
+    (r"\bdidn['’]t\b", "did not"),
+    (r"\bdoesn['’]t\b", "does not"),
+    (r"\bdon['’]t\b", "do not"),
+    (r"\bcan['’]t\b", "cannot"),
+    (r"\bwon['’]t\b", "will not"),
+    (r"\bi['’]m\b", "i am"),
+    (r"\bi['’]ve\b", "i have"),
+    (r"\bi['’]d\b", "i would"),
+    (r"\bi['’]ll\b", "i will"),
+)
+
+
 def normalize_text(text: str) -> str:
-    """Normalize text for deterministic matching without altering original question."""
+    """Expand contractions and normalize text without altering original question."""
     cleaned = text.lower().strip()
+    for pattern, repl in _CONTRACTIONS:
+        cleaned = re.sub(pattern, repl, cleaned)
     cleaned = re.sub(r"['’`]", "", cleaned)
     cleaned = re.sub(r"[?!.,;:\"()\[\]{}]+", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)

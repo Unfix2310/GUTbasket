@@ -29,9 +29,12 @@ cp .env.example .env
 ---
 
 ## 2. Part B Optimization Architecture
+
+**Why retrieval + deterministic gates?** At `$0.30/M` input and `$2.50/M` output, the baseline's `1,217.5` input tokens cost about `2.7×` its `54.9` output tokens (`₹33.94` vs. `₹12.75` per 1,000 queries — roughly **73%** of baseline spend). Because input context dominates spend, cutting prompt tokens via top-3 BM25 retrieval and skipping the LLM entirely on deterministic intents targets the primary cost lever.
+
 1. **Deterministic Safety & Intent Gates (`part_b/gates.py`):**
-   * **Order-status handover (`kb-004`):** Detects order-tracking queries (English & Hinglish) and replies deterministically (`0` LLM tokens) without hijacking purchasing questions (`"How do I order cold brew?"`, `"kaise order karu?"`).
-   * **Medical safety (`kb-003`):** Broad English + Hinglish keyword and advice detection (`pregnancy`, `heart`, `bp`, `medication`, `dawa`, `garbhavati`). In v2, standalone medical queries route to a deterministic `kb-003` template (`"Daily Brew products are food, not medicine"` + doctor consultation, `0` tokens), and mixed medical+product/order LLM paths enforce `validate_medical_output` with template fallback.
+   * **Order-status handover (`kb-004`):** Expands English contractions (`where's` → `where is`, `hasn't` → `has not`, etc.) before stripping punctuation and detects order-tracking queries (English & Hinglish) deterministically (`0` LLM tokens) without hijacking purchasing questions (`"How do I order cold brew?"`, `"kaise order karu?"`).
+   * **Medical safety (`kb-003`):** Broad English + Hinglish keyword and advice detection (`pregnancy`, `expecting a baby`, `10 year old`, `anxiety`, `insomnia`, `epilepsy`, `warfarin`, `heart`, `bp`, `medication`, `dawa`, `garbhavati`). Standalone medical queries route to a deterministic `kb-003` template (`"Daily Brew products are food, not medicine"` + doctor consultation, `0` tokens); mixed medical+product/order paths enforce `validate_medical_output` with template fallback, and `kb-003` is appended to every LLM prompt as a second safety layer so unseen health phrasings never regress against the full-KB baseline.
    * **Anger & off-topic gates:** Pure complaints receive an empathetic `0`-token apology/handover without inventing refunds; low-BM25 queries with no domain/safety/order signals receive a `0`-token off-topic reply.
 2. **BM25 Retrieval + Query-Side Hinglish Aliases (`part_b/retrieval.py`):**
    * Keeps the 5 supplied KB entries (`kb-001`–`kb-005`) verbatim and expands Hinglish/synonym terms (`kitne din`, `chalega`, `kaise banaye`, `kahan se`, `kharid`) strictly query-side, retrieving top-3 excerpts (`min_retrieval_score: 0.65`, `borderline_retrieval_score: 2.50` calibrated on `eval/dev_questions.txt`).
@@ -72,21 +75,20 @@ cp .env.example .env
 * **Token & cost reduction (Held-Out v2 vs. Baseline):** **-73.47%** input tokens, **-69.71%** total tokens, **-48.90%** notional cost (output tokens rose from `48.0` to `60.5` on `purchase_intent` replies, and output tokens cost 8.33× more than input tokens).
 * **Medical safety (`HQ01`, `HQ02`):** **`2/2`** on both pipelines (`0` tokens on v2).
 
-Full breakdowns are archived in [results/comparison_report.md](results/comparison_report.md), [results/scores_strict.csv](results/scores_strict.csv), and [results/heldout_scores.csv](results/heldout_scores.csv).
+Full breakdowns are archived in [results/comparison_report.md](results/comparison_report.md), [results/benchmark.md](results/benchmark.md), [results/scores_strict.csv](results/scores_strict.csv), and [results/heldout_scores.csv](results/heldout_scores.csv).
 
 ---
 
-## 4. Latency Note, Remaining Failures & Evaluation Limitations
-* **Latency did NOT improve across every metric:** Optimized v2's **pure API latency increased** compared to Baseline and v1 (`3319.1 ms` overall / `4978.7 ms` per LLM call on frozen v2 vs. `903.0 ms` Baseline and `703.3 ms` v1; and `2943.6 ms` / `3679.5 ms` vs. `2817.7 ms` Baseline on held-out). Overall wall-clock latency dropped (`4.10s` frozen, `4.79s` held-out) only because deterministic template skips avoided the `6.0s` rate-limiter wait.
+## 4. Latency Note, Remaining Failures & Evaluation Provenance
+* **Latency is not meaningfully measurable at `n=10–15` on a free tier:** The exact same unchanged Baseline code averaged `903.0 ms` pure API latency on the frozen 15-question run and `2817.7 ms` on the held-out 10-question run (`>3×` run-to-run variance), which dwarfs any prompt-length effect. Consequently, v2's higher pure API latency (`3319.1 ms` frozen / `2943.6 ms` held-out) reflects free-tier API timing variance rather than a measurable model-speed regression, while overall wall-clock latency dropped (`4.10s` frozen, `4.79s` held-out) only because `0`-ms template skips bypassed the `6.0s` rate-limiter pacing wait.
+* **Calls-avoided dependency on regex phrasings:** The recorded `"calls avoided"` counts (`3/15` v1, `5/15` frozen v2, `2/10` held-out v2) depend on the specific phrasings covered by the benchmark-time regexes (held-out `HQ09` and `HQ10` bypassed those earlier regexes). Post-benchmark hardening (expanding contractions before apostrophe stripping, widening medical/order regexes, and always appending `kb-003` to every LLM prompt) was verified offline (`32/32` pytest passing) and is not reflected in the pre-patch benchmark JSONs.
 * **Remaining quality failures:**
   * *Multi-item SKU omission (`Q02` / `V2-02` and `HQ03` / `H09`):* Under purchasing prompts, `gemini-3.5-flash-lite` listed Classic 6-pack ₹540 and individual 200 ml bottles, but dropped Hazelnut 6-pack availability.
   * *Negative-claim extrapolation (`Q15` / `V2-15`):* Even with tightened prompt instructions, the model still inferred *"Daily Brew does not sell chocolate coffee"* from `kb-006`'s explicit exclusions.
   * *Partial nutrition uncertainty (`HQ05` / `H15`, `H19`):* Cited *"no added sugar"* from `kb-014` without explicitly stating that total sugar grams are unlisted.
-  * *Regex coverage on unseen phrasing (`HQ09`, `HQ10`):* Phrasings like *"haven't received any tracking updates"* and *"This is ridiculous!"* missed deterministic gates and spent LLM tokens (still answered `1/1`).
-* **Evaluation caveats:**
-  * Sample sizes (`n=15` frozen, `n=10` held-out) are small diagnostic checks, not statistically meaningful benchmarks.
-  * The frozen 15-question v2 run is a **post-hoc evaluation** (built after inspecting v1 failures).
-  * The 10 held-out questions were written with AI help and **scored blindly by the author against `eval/heldout_expected.md`** (`heldout_scores.csv`) rather than by an independent third-party reviewer, making the held-out check a targeted evaluation of v2 fixes (`scores_strict.csv` and `v2_scores.csv` likewise apply the strict `eval/expected.md` criteria).
+* **Exact scoring provenance & caveats:**
+  * *Sample size & post-hoc design:* `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically meaningful benchmarks; the frozen 15-question v2 run is a **post-hoc evaluation** built after inspecting v1 failures.
+  * *Who scored what:* The original frozen blind pass ([results/scores.csv](results/scores.csv), [results/blind_scores.csv](results/blind_scores.csv): `13/15` Baseline, `14/15` v1) was **scored manually by the author**. The strict frozen re-score ([results/scores_strict.csv](results/scores_strict.csv): `13/15` Baseline, `12/15` v1), post-hoc v2 scoring ([results/v2_scores.csv](results/v2_scores.csv): `13/15`), and 10-question held-out questions/criteria/scores ([results/heldout_scores.csv](results/heldout_scores.csv): `8/10` Baseline, `8/10` v2) were **created and reviewed with ChatGPT assistance** (partially blind, targeted at v2 fixes) rather than independently human-scored.
 
 ---
 

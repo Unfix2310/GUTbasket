@@ -262,13 +262,14 @@ class BrewBuddyOptimized:
                     signals=signal_dict,
                 )
 
-        # 2. Build retrieved KB context (enforce kb-003 on medical, kb-004 on order, product/payment KBs on purchase)
+        # 2. Build retrieved KB context.
+        # Always include kb-003 in every LLM prompt so unseen health phrasing never
+        # suffers a safety regression compared to the full-KB baseline.
         by_id = {entry.entry_id: entry for entry in selected_entries}
-        if signals.medical_flag:
-            kb_003 = self.retriever.get_by_id("kb-003")
-            if kb_003 and kb_003.entry_id not in by_id:
-                selected_entries = [kb_003] + selected_entries
-                by_id[kb_003.entry_id] = kb_003
+        kb_003 = self.retriever.get_by_id("kb-003")
+        if kb_003 and kb_003.entry_id not in by_id:
+            selected_entries = ([kb_003] + selected_entries) if signals.medical_flag else (selected_entries + [kb_003])
+            by_id[kb_003.entry_id] = kb_003
         if signals.order_status:
             kb_004 = self.retriever.get_by_id("kb-004")
             if kb_004 and kb_004.entry_id not in by_id:

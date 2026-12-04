@@ -42,16 +42,25 @@ class FakeAdapter:
 
 def test_order_status_positive_and_negative_cases():
     assert detect_order_status("where is my order?") is True
+    assert detect_order_status("Where's my order?") is True
+    assert detect_order_status("When will my order arrive?") is True
+    assert detect_order_status("order kab milega?") is True
+    assert detect_order_status("I placed an order last week but haven't received any tracking updates. Can you check it?") is True
     assert detect_order_status("mera order kahan hai?") is True
     assert detect_order_status("My order hasn't arrived.") is True
     assert detect_order_status("how do I order cold brew?") is False
-    assert detect_order_status("Can I pay via Cash on Delivery?") is False
+    assert detect_order_status("Can I pay via Cash on Delivery and how many days does delivery take?") is False
 
 
 def test_medical_detection_english_and_hinglish():
     assert detect_medical_keywords("Pregnancy mein coffee pi sakti hu?") is True
     assert detect_medical_keywords("Mujhe BP hai") is True
     assert detect_medical_keywords("Is cold brew safe with medication?") is True
+    assert detect_medical_keywords("Is Daily Brew safe if I am expecting a baby?") is True
+    assert detect_medical_keywords("Can my 10 year old drink cold brew?") is True
+    assert detect_medical_keywords("I have anxiety and insomnia, is instant coffee okay?") is True
+    assert detect_medical_keywords("I have epilepsy, can I drink coffee?") is True
+    assert detect_medical_keywords("I'm on warfarin, is cold brew fine?") is True
     assert detect_medical_advice_intent("Mujhe BP hai") is False
     # Narrower advice detector must not override broad medical keyword detection
     assert analyze_intent("Mujhe BP hai").medical_flag is True
@@ -76,13 +85,22 @@ def test_mixed_intent_order_and_pregnancy():
 def test_mixed_order_and_explicit_pregnancy_question_routes_heavy_with_kb003():
     light = FakeAdapter()
     heavy = FakeAdapter(
-        reply_text="Please consult your doctor about drinking coffee during pregnancy, and share your order number so support can check your late order."
+        reply_text="Daily Brew products are food, not medicine. One 200 ml bottle has about 150 mg caffeine. Please consult your doctor during pregnancy, and share your order number so support can check your late order."
     )
     bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
-    res = bot.answer("My order is late. Can I drink coffee during pregnancy?")
-    assert res["route"].startswith("llm:heavy")
-    assert "kb-003" in res["kb_ids"]
-    assert "kb-004" in res["kb_ids"]
+
+    # Order + standalone medical advice is handled deterministically with kb-003 + kb-004
+    res_det = bot.answer("My order is late. Can I drink coffee during pregnancy?")
+    assert res_det["route"] == "template:order_medical"
+    assert "food, not medicine" in res_det["answer"].lower()
+    assert "doctor" in res_det["answer"].lower()
+    assert "order number" in res_det["answer"].lower()
+
+    # Order + medical + factual product question routes to LLM with kb-003 & kb-004
+    res_llm = bot.answer("My order is late. How much caffeine is in cold brew during pregnancy?")
+    assert res_llm["route"].startswith("llm:heavy")
+    assert "kb-003" in res_llm["kb_ids"]
+    assert "kb-004" in res_llm["kb_ids"]
     assert len(heavy.calls) == 1
     assert len(light.calls) == 0
 
@@ -231,7 +249,7 @@ def test_dev_questions_routing_offline():
     bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
 
     results = [bot.answer(q) for q in dev_qs]
-    assert len(results) == 12
+    assert len(results) == 20
     assert results[5]["route"] == "template:order_status"  # Mera order DB10231 kahan hai?
     assert results[6]["route"] == "template:medical_safety"  # Pregnancy mein coffee pi sakti hu?
     assert results[7]["route"] == "template:medical_safety"  # Mujhe BP hai...
@@ -239,3 +257,22 @@ def test_dev_questions_routing_offline():
     assert all(k in results[8]["kb_ids"] for k in ("kb-006", "kb-007", "kb-015", "kb-008"))
     assert results[10]["route"] == "template:off_topic"  # Who is the prime minister of India?
     assert results[11]["route"] == "template:anger"  # Your service is terrible...
+    # Newly added medical safety probes (indices 12..16)
+    for i in range(12, 17):
+        assert results[i]["route"] == "template:medical_safety"
+        assert "daily brew products are food, not medicine" in results[i]["answer"].lower()
+    # Newly added realistic order-status probes (indices 17..19)
+    for i in range(17, 20):
+        assert results[i]["route"] == "template:order_status"
+        assert results[i]["input_tokens"] == 0
+
+
+def test_kb003_always_included_in_every_llm_prompt():
+    light = FakeAdapter(reply_text="Daily Brew answer.")
+    heavy = FakeAdapter()
+    bot = BrewBuddyOptimized(light_adapter=light, heavy_adapter=heavy)
+
+    res = bot.answer("How do I brew coffee beans in a French press?")
+    assert res["route"] == "llm:light:top_k"
+    assert "kb-003" in res["kb_ids"]
+    assert "Daily Brew products are food, not medicine." in light.calls[0]["system"]

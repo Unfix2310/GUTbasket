@@ -15,16 +15,21 @@ def _load_json(path: Path) -> list[dict[str, Any]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _load_scores(scores_csv: Path) -> dict[str, tuple[int, int]]:
-    """Return {question: (baseline_good, optimized_good)} from scores.csv if present."""
+def _load_scores(scores_csv: Path) -> dict[str, dict[str, int]]:
+    """Return {question: {col: val}} from scores_strict.csv or scores.csv if present."""
     if not scores_csv.exists():
         return {}
-    mapping: dict[str, tuple[int, int]] = {}
+    mapping: dict[str, dict[str, int]] = {}
     with scores_csv.open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             q = row["question"].strip()
-            mapping[q] = (int(row["baseline_good"]), int(row["optimized_good"]))
+            entry: dict[str, int] = {}
+            for k, v in row.items():
+                if k in ("question_index", "question") or v in (None, ""):
+                    continue
+                entry[k] = int(v)
+            mapping[q] = entry
     return mapping
 
 
@@ -84,19 +89,25 @@ def generate_benchmark_report(
     *,
     baseline_path: str | Path = "results_baseline.json",
     optimized_path: str | Path = "results/optimized.json",
-    ablation_path: str | Path = "results/ablation_retrieval.json",
-    scores_path: str | Path = "results/scores.csv",
+    optimized_v2_path: str | Path = "results/optimized_v2.json",
+    scores_path: str | Path = "results/scores_strict.csv",
+    fallback_scores_path: str | Path = "results/scores.csv",
     output_path: str | Path = "results/benchmark.md",
 ) -> str:
     cfg = load_config()
     assign = cfg["assignment"]
-    scores = _load_scores(Path(scores_path))
+    scores = _load_scores(Path(scores_path)) or _load_scores(Path(fallback_scores_path))
 
     summaries: list[dict[str, Any]] = []
     b_path = Path(baseline_path)
     if b_path.exists():
         b_recs = _load_json(b_path)
-        b_good = sum(scores[r["question"]][0] for r in b_recs if r["question"] in scores) if scores else None
+        b_vals = [
+            scores[r["question"]].get("baseline_strict_good", scores[r["question"]].get("baseline_good"))
+            for r in b_recs
+            if r["question"] in scores
+        ]
+        b_good = sum(v for v in b_vals if v is not None) if b_vals else None
         summaries.append(
             summarize_run(
                 b_recs,
@@ -108,31 +119,42 @@ def generate_benchmark_report(
             )
         )
 
-    a_path = Path(ablation_path)
-    if a_path.exists():
-        a_recs = _load_json(a_path)
+    o_path = Path(optimized_path)
+    if o_path.exists():
+        o_recs = _load_json(o_path)
+        o_vals = [
+            scores[r["question"]].get("optimized_v1_strict_good", scores[r["question"]].get("optimized_good"))
+            for r in o_recs
+            if r["question"] in scores
+        ]
+        o_good = sum(v for v in o_vals if v is not None) if o_vals else None
         summaries.append(
             summarize_run(
-                a_recs,
-                label="Ablation (Top-3 BM25)",
-                default_provider=assign["baseline_provider"],
-                default_model=assign["baseline_model"],
-                good_count=None,
+                o_recs,
+                label="Mine (v1)",
+                default_provider=assign["optimized_light_provider"],
+                default_model=assign["optimized_light_model"],
+                good_count=o_good,
                 config=cfg,
             )
         )
 
-    o_path = Path(optimized_path)
-    if o_path.exists():
-        o_recs = _load_json(o_path)
-        o_good = sum(scores[r["question"]][1] for r in o_recs if r["question"] in scores) if scores else None
+    v2_path = Path(optimized_v2_path)
+    if v2_path.exists():
+        v2_recs = _load_json(v2_path)
+        v2_vals = [
+            scores[r["question"]].get("optimized_v2_good")
+            for r in v2_recs
+            if r["question"] in scores
+        ]
+        v2_good = sum(v for v in v2_vals if v is not None) if any(v is not None for v in v2_vals) else None
         summaries.append(
             summarize_run(
-                o_recs,
-                label="Mine",
+                v2_recs,
+                label="Mine (v2, post-hoc)",
                 default_provider=assign["optimized_light_provider"],
                 default_model=assign["optimized_light_model"],
-                good_count=o_good,
+                good_count=v2_good,
                 config=cfg,
             )
         )
