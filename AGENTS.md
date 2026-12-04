@@ -11,7 +11,7 @@ This repository contains the take-home assignment for **Daily Brew** (Part B: Br
 - `results/` — Saved JSON outputs, manual `scores.csv`, and generated `benchmark.md`.
 - `tests/` — Automated pytest acceptance tests.
 - `part_c/` — Internal order support tool (`db.py`, `generate_data.py`, `search.py`, `flags.py`, `replies.py`, `benchmark.py`, `cli.py`, `data/orders.csv`, `data/tickets.csv`).
-- `ai-logs/` — Raw/exported AI coding transcripts.
+- `ai-logs/` — AI session archive ([`00-INDEX.md`](ai-logs/00-INDEX.md)), Gemini Deep Research outputs (`research/part-b-architecture.md`, `research/part-c-design.pdf`), development conversation logs, and preserved raw `.jsonl` exports.
 - `AI_NOTES.md` — Genuine AI mistakes caught and decisions made against AI suggestions.
 
 ## Strict Rules (What NOT to Do)
