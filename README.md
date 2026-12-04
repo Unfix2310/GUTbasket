@@ -2,7 +2,7 @@
 
 > **Status:** Both **Part B** (Brew Buddy cost & safety optimization) and **Part C** ("Where is my order?" SQLite-backed support tool) are complete and verified.
 >
-> **Video Walkthrough (5 min max):** _Pending Loom link — not yet provided; add URL before submitting_
+> **Video Walkthrough (5 min max):** _Video link_
 >
 > **AI Workflow & Logs ([ai-logs/00-INDEX.md](ai-logs/00-INDEX.md)):** Built via developer-directed AI engineering — **Developer** (requirements, research direction, engineering/parity decisions, and validation), **Gemini Deep Research** (architecture and design research recommendations in [part-b-architecture.md](ai-logs/research/part-b-architecture.md) and [part-c-design.pdf](ai-logs/research/part-c-design.pdf)), **Antigravity** (AI-assisted implementation, debugging, testing, and benchmarks in [part-b-development.md](ai-logs/part-b-development.md), [part-c-development.md](ai-logs/part-c-development.md), and preserved raw `.jsonl` exports), **Claude** (planning and review assistance; transcript not archived), and **ChatGPT** (Dec 3 strict/held-out scoring assistance; transcript not archived).
 
