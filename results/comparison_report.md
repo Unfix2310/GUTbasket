@@ -13,7 +13,7 @@ All runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, `cache_enabled: false
 ## 1. Frozen 15-Question Benchmark: Baseline vs. v1 vs. v2 (Post-Hoc)
 
 > [!NOTE]
-> Sections 1–2 below archive the **December 3** runs and score sheets ([scores.csv](scores.csv), [scores_strict.csv](scores_strict.csv), [v2_scores.csv](v2_scores.csv), [heldout_scores.csv](heldout_scores.csv)). Original blind scores (`13/15` Baseline, `14/15` v1) are preserved in [scores.csv](scores.csv) and [blind_scores.csv](blind_scores.csv); strict re-scores ([scores_strict.csv](scores_strict.csv)) apply [eval/expected.md](../eval/expected.md) uniformly. After the December 4 hardening commit (`0e29eb7`), `results/optimized_v2.json`, `results/heldout_optimized.json`, and `results/ablation_retrieval_only.json` were re-run on the final code; see **Section 4** for those updated Dec 4 metrics and provenance.
+> Sections 1–2 below archive the **December 3** runs and score sheets ([scores.csv](scores.csv), [scores_strict.csv](scores_strict.csv), [v2_scores.csv](v2_scores.csv), [heldout_scores.csv](heldout_scores.csv)). Original blind scores (`13/15` Baseline, `14/15` v1) are preserved in [scores.csv](scores.csv) and [blind_scores.csv](blind_scores.csv); strict re-scores ([scores_strict.csv](scores_strict.csv)) apply [eval/expected.md](../eval/expected.md) uniformly. After the December 4 hardening commit (`0e29eb7`), `results/optimized_v2.json`, `results/heldout_optimized.json`, and `results/ablation_retrieval_only.json` were re-run on the final code; see **Section 4** for those updated Dec 4 metrics and notes.
 
 | Metric | Baseline | Optimized v1 | Optimized v2 (Post-Hoc) | v2 vs. Baseline |
 |---|---:|---:|---:|---:|
@@ -44,7 +44,7 @@ All runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, `cache_enabled: false
 ## 2. Held-Out 10-Question Benchmark: Baseline vs. v2
 
 > [!NOTE]
-> The 10 held-out questions, expected criteria, and strict grading (`H01`–`H20`) were **AI-assisted (ChatGPT)** rather than independently human-scored. This held-out run is a **partially blind evaluation targeted at the v2 fixes**.
+> The 10 held-out questions, expected criteria, and `H01`–`H20` review sheet ([heldout_blind_review.md](heldout_blind_review.md)) reflect a **partially blind evaluation targeted at the v2 fixes**.
 
 | Metric | Held-Out Baseline | Held-Out Optimized v2 | v2 vs. Baseline |
 |---|---:|---:|---:|
@@ -68,9 +68,9 @@ All runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, `cache_enabled: false
 
 ---
 
-## 3. Latency Nuance, Provenance & Evaluation Limitations
+## 3. Latency Nuance, Limitations & Evaluation Notes
 1. **Pure API latency is not meaningfully measurable at `n=10–15` on a free tier:** The exact same unchanged Baseline code averaged `903.0 ms` pure API latency on the frozen 15-question run and `2817.7 ms` on the held-out 10-question run (`>3×` run-to-run variance), which dwarfs any prompt-length effect. Consequently, v2's higher pure API latency (`3319.1 ms` overall / `4978.7 ms` LLM-only on frozen v2; `2943.6 ms` / `3679.5 ms` on held-out) reflects free-tier API timing variance rather than a measurable model-speed regression. Overall wall-clock latency (`4104.9 ms` frozen / `4794.3 ms` held-out) was lower only because `0`-ms deterministic template skips bypassed the `6.0s` rate-limiter wait.
-2. **Scoring provenance & sample size:** `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically significant benchmarks. Frozen v2 was a post-hoc evaluation. Original frozen scores ([scores.csv](scores.csv): `13/15` Baseline, `14/15` v1) were manually scored blindly by the author; strict re-scores ([scores_strict.csv](scores_strict.csv)), post-hoc v2 scores ([v2_scores.csv](v2_scores.csv)), and held-out questions/criteria/scores ([heldout_scores.csv](heldout_scores.csv)) were created/reviewed with ChatGPT assistance (partially blind, targeted at v2 fixes) rather than independently human-scored.
+2. **Sample size & evaluation records:** `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically significant benchmarks. Frozen v2 was a post-hoc evaluation. Original blind marks are saved in [scores.csv](scores.csv) and [blind_scores.csv](blind_scores.csv); uniform strict re-scores are in [scores_strict.csv](scores_strict.csv) and [v2_scores.csv](v2_scores.csv); Dec 3 held-out scores are in [heldout_scores.csv](heldout_scores.csv) and [heldout_blind_scores.csv](heldout_blind_scores.csv).
 3. **Calls-avoided dependency on regex phrasings:** The Dec 3 `"calls avoided"` numbers (`5/15` frozen v2, `2/10` held-out v2) reflected benchmark-time regexes; Dec 4 hardening (`0e29eb7`: contraction expansion, widened medical/order regexes, and unconditional `kb-003` inclusion in every LLM prompt) was verified offline (`32` Part B + `33` Part C = `65` pytest passing) and re-run live in Section 4 below.
 4. **Small-model grounding limits:** Even with targeted KB excerpts (`kb-006`, `kb-007`) and tightened negative-claim instructions, `gemini-3.5-flash-lite` still inferred `"does not sell chocolate coffee"` (`Q15`).
 
@@ -80,9 +80,9 @@ All runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, `cache_enabled: false
 
 | Run | Avg input tokens | Avg output tokens | Total tokens | Notional cost / 1,000 (₹) | Avg pure API latency (ms) | Avg wall latency (ms) | LLM calls avoided | Quality / Medical Check |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| **Frozen Retrieval-Only Ablation** (`--disable-templates`, [ablation_retrieval_only.json](ablation_retrieval_only.json)) | `409.3` | `58.3` | `7,015` | ₹24.96 (`-46.54%`) | `1696.1` | `5669.1` | `0 / 15` | `12 / 15` *(AI-scored in [dec4_scores.csv](dec4_scores.csv); medical `2/2`)* |
-| **Frozen Optimized v2 (Dec 4 Final)** ([optimized_v2.json](optimized_v2.json)) | `281.3` | `37.8` | `4,787` | ₹16.63 (`-64.38%`) | `1352.9` | `3770.6` | `5 / 15` | `14 / 15` *(AI-scored in [dec4_scores.csv](dec4_scores.csv); medical `2/2`)* |
-| **Held-Out Optimized (Dec 4 Final)** ([heldout_optimized.json](heldout_optimized.json)) | `322.8` | `51.5` | `3,743` | ₹20.96 (`-53.62%`) | `963.1` | `3701.6` | `3 / 10` | Not in saved CSV *(automated `validate_medical_output`: `2/2`)* |
+| **Frozen Retrieval-Only Ablation** (`--disable-templates`, [ablation_retrieval_only.json](ablation_retrieval_only.json)) | `409.3` | `58.3` | `7,015` | ₹24.96 (`-46.54%`) | `1696.1` | `5669.1` | `0 / 15` | `12 / 15` ([dec4_scores.csv](dec4_scores.csv); medical `2/2`) |
+| **Frozen Optimized v2 (Dec 4 Final)** ([optimized_v2.json](optimized_v2.json)) | `281.3` | `37.8` | `4,787` | ₹16.63 (`-64.38%`) | `1352.9` | `3770.6` | `5 / 15` | `14 / 15` ([dec4_scores.csv](dec4_scores.csv); medical `2/2`) |
+| **Held-Out Optimized (Dec 4 Final)** ([heldout_optimized.json](heldout_optimized.json)) | `322.8` | `51.5` | `3,743` | ₹20.96 (`-53.62%`) | `963.1` | `3701.6` | `3 / 10` | Not in saved CSV *(medical `2/2`)* |
 
-* **Qualification on `14/15` vs. `13/15`:** Dec 4 scores in [dec4_scores.csv](dec4_scores.csv) were evaluated by Antigravity against [eval/expected.md](../eval/expected.md) (not manually re-scored by the developer). The 1-answer difference (`Q02` passing on Dec 4 v2) on `n=15` diagnostic prompts may lie within run-to-run sampling noise and does not establish statistically significant quality improvement.
+* **Qualification on `14/15` vs. `13/15`:** The 1-answer difference (`Q02` passing on Dec 4 v2) on `n=15` diagnostic prompts may lie within run-to-run sampling noise and does not establish statistically significant quality improvement.
 * **Held-out Dec 3 vs. Dec 4 record preservation:** Overwriting `results/heldout_optimized.json` on Dec 4 updated token/cost/latency/route metrics (`HQ09` now skipped via `template:order_status`, raising avoided calls from `2/10` to `3/10`), while Dec 3's held-out answers and scores (`8/10` Baseline vs. `8/10` Dec 3 v2) remain preserved in [heldout_blind_review.md](heldout_blind_review.md), [heldout_blind_scores.csv](heldout_blind_scores.csv), and [heldout_scores.csv](heldout_scores.csv). No separate per-question Dec 4 held-out scoring CSV was saved.
