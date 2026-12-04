@@ -1,6 +1,6 @@
-# Daily Brew — Take-Home Assignment (Part B Complete)
+# Daily Brew — Take-Home Assignment (Part B & Part C Complete)
 
-> **Status:** Part B (Brew Buddy optimization & evaluation) is complete. Part C ("Where is my order?" internal support tool) will be added next.
+> **Status:** Both **Part B** (Brew Buddy cost & safety optimization) and **Part C** ("Where is my order?" SQLite-backed support tool) are complete and verified.
 
 ---
 
@@ -13,10 +13,18 @@ pip install -r requirements.txt
 cp .env.example .env
 # Add your GEMINI_API_KEY to .env
 
-# Run offline acceptance tests (31 tests, 0 API calls)
+# Run all offline acceptance tests (65 tests across Part B + Part C, 0 API calls)
 .venv/bin/pytest -q
 
-# Optional: run live benchmarks (respects 10 RPM cap, saves incremental JSONL checkpoints)
+# Part C: Internal support CLI (auto-builds part_c/data/support.db from tracked CSVs)
+.venv/bin/python -m part_c search "+91 98765-00011"
+.venv/bin/python -m part_c flags --ref-date 2026-11-26T12:00:00
+.venv/bin/python -m part_c tickets --limit 57
+.venv/bin/python -m part_c tickets --only-flagged --limit 5
+.venv/bin/python -m part_c reply T502
+.venv/bin/python -m part_c benchmark
+
+# Optional: run Part B live benchmarks (respects 10 RPM cap, saves incremental JSONL checkpoints)
 .venv/bin/python baseline.py && .venv/bin/python -m part_b.optimized --fresh && .venv/bin/python -m part_b.telemetry
 ```
 
@@ -100,8 +108,51 @@ To expand Daily Brew to Dubai (different delivery SLAs, AED pricing, and English
 
 ---
 
-## 6. What I'd Do Next (With Another Week)
+## 6. Part C: "Where Is My Order?" Internal Support Tool
+
+Part C is implemented as a modular Python + SQLite backend (`part_c/`) with a subcommand CLI (`python -m part_c`).
+
+### Architecture & Features
+1. **Deterministic 1,000-Row Dataset (`part_c/generate_data.py`, `part_c/data/`):**
+   * Preserves the 4 prompt sample orders (`DB10231`–`DB10234`) and 2 tickets (`T501`, `T502`) verbatim, alongside deliberate edge-case fixtures (`DB10001`–`DB10019`, `T503`–`T527`) and synthetic repeat-customer histories (`~350` unique customers, `seed=42`, `--ref-date 2026-11-26T12:00:00`).
+   * Age-correlated Indian D2C logistics distribution across 1,000 orders (`687` delivered, `135` shipped with `16` delayed `>7d`, `85` packed, `93` returned) and 120 tickets (`57` open, `63` closed). All `packed` orders store SQL `NULL` (not `""`) for `courier` and `awb`.
+2. **Normalized Search & Parameterized SQLite Lookups (`part_c/search.py`):**
+   * Deterministically classifies raw queries in precedence order: Order ID (`^DB\d{4,}$`), alphanumeric AWB (`^[A-Z]{2}\d{6,}$`), Indian 10-digit mobile (`+91`/`91`/`0` prefixes stripped to canonical 10 digits), and numeric AWB fallback (`^\d{8,16}$`), safely rejecting invalid strings and SQL injection payloads before touching SQLite.
+   * All lookups bind parameters via `?` placeholders, resolve `customer_phone` from Order ID/AWB, and return **all** customer orders newest first (`ORDER BY created_at DESC, order_id DESC`) plus tickets and active flags. Phone numbers with tickets but zero orders display `"Orders: None on record"`.
+3. **Operational Flags (`part_c/flags.py`):**
+   * **Shipped `>7` days ago & not delivered:** Filters `status = 'shipped' AND created_at < ?` against a Python-computed `'T'`-separated cutoff (`(ref_dt - 7d).strftime("%Y-%m-%dT%H:%M:%S")`). The flag uses `created_at` as a stand-in for the ship date because the order schema/CSV has no separate `shipped_at` column. Using `'T'` formatting avoids SQLite's `datetime()` space-separator bug (where `'T'` > `' '` breaks same-day boundary comparisons) and avoids non-SARGable `julianday(created_at)` calls that degrade B-tree range scans. (`packed` orders stuck `>48h` belong to a warehouse dispatch SLA queue rather than in-transit courier delays.)
+   * **Customers with `>1` open ticket:** Filters `WHERE status = 'open'` before `GROUP BY customer_phone HAVING COUNT(*) > 1`, excluding closed tickets.
+4. **Strictly Grounded Suggested Replies & Simulated Send (`part_c/replies.py`, `part_c/cli.py`):**
+   * Selects templates from the customer's `MAX(created_at)` order (`packed`, `shipped`, `shipped_delayed`, `delivered`, `returned`, `returned_refund_request`, or `no_orders`) using only verified database columns—never rendering `None`, fabricated tracking URLs, delivery ETAs, or unauthorized refund approvals (`T502` explicitly hands refund requests over to the refunds team).
+   * `python -m part_c reply <ticket_id>` supports `[A]ccept as-is / [E]dit / [C]ancel` (opening `$EDITOR` on TTY with inline fallback), prints `[SIMULATED SEND]`, and logs `suggested_text`, `final_text`, and `was_edited` into `sent_replies`.
+
+### Scaling to 1 Lakh (100,000) Orders: SQLite Indexes & Empirical Benchmarks
+
+Yes — point lookups stay **under `0.06 ms` (p95)** at 1 lakh (`100,000`) and 1 million (`1,000,000`) orders, and the flag queries take only a few milliseconds (`0.28–2.96 ms` median at 1 lakh), because SQLite B-tree indexes reduce search work from a linear `O(N)` full table scan to `O(log_B N)` tree hops (~3 interior/leaf levels at 100k rows, ~4 levels at 1M rows) while eliminating temporary `ORDER BY` / `GROUP BY` sorts:
+
+1. `idx_orders_phone_created ON orders(customer_phone, created_at DESC, order_id DESC)` — composite B-tree serving `customer_phone = ?` equality and newest-first ordering in one scan (subsumes any standalone `customer_phone` index; `order_id` is already auto-indexed via `PRIMARY KEY`).
+2. `idx_orders_awb_unique ON orders(awb) WHERE awb IS NOT NULL` — partial unique B-tree enforcing unique AWBs while excluding `packed` (`NULL`) rows and matching `WHERE awb = ?` automatically.
+3. `idx_orders_shipped_created ON orders(created_at) WHERE status = 'shipped'` — partial B-tree isolating active shipped orders for range-search `created_at < ?`.
+4. `idx_tickets_open_phone ON tickets(customer_phone, ticket_id) WHERE status = 'open'` — covering partial index streaming open-ticket counts per customer with zero table lookups (`EXPLAIN QUERY PLAN`: `SCAN tickets USING COVERING INDEX`).
+
+Measured on this machine (`SQLite 3.53.4`, 40 warm-cache trials/query, full JSON in [results/part_c_benchmark.json](results/part_c_benchmark.json)):
+
+| Metric | 1,000 Orders | 100,000 (1 Lakh) Orders | 1,000,000 Orders |
+|---|---:|---:|---:|
+| **DB Size (No Index → Indexed)** | `0.164 → 0.262 MB` | `13.949 → 20.422 MB` | `141.203 → 206.895 MB` |
+| **Index Build + `ANALYZE`** | `6.4 ms` | `179.57 ms` | `1,930.75 ms` |
+| **Phone + Sort Median (No Idx → Idx)** | `0.0723 → 0.0639 ms` (`1.1×`) | `8.3620 → 0.0388 ms` (**`215.5×`**) | `85.8480 → 0.0408 ms` (**`2,104.1×`**) |
+| **AWB → All Orders Median (No Idx → Idx)** | `0.1400 → 0.0476 ms` (`2.9×`) | `17.4123 → 0.0445 ms` (**`391.3×`**) | `180.3218 → 0.0470 ms` (**`3,836.6×`**) |
+| **Flag: Shipped `>7d` (~1.2% match)** | `0.0999 → 0.0470 ms` (`2.1×`) | `11.4488 → 2.9648 ms` (`3.9×`) | `121.6134 → 48.0905 ms` (`2.5×`) |
+| **Flag: `>1` Open Ticket (~10% open)** | `0.0183 → 0.0113 ms` (`1.6×`) | `0.9446 → 0.2809 ms` (`3.4×`) | `13.1371 → 2.7888 ms` (`4.7×`) |
+
+* **Trade-offs observed:** The four secondary indexes add `~46%` storage overhead and write amplification (mitigated during bulk load by inserting rows before `CREATE INDEX`). Moreover, secondary index gains on non-covering range queries depend on selectivity: under realistic `~1.2%` delayed shipments at 1 lakh rows, the partial index is `3.9×` faster (`2.96 ms` vs. `11.45 ms`), whereas under an unrealistic uniform date distribution (`10,823` delayed rows = `10.8%`), random table lookups run slower than a sequential scan (`34.94 ms` vs. `32.22 ms`).
+
+---
+
+## 7. What I'd Do Next (With Another Week)
 1. **Production PII & Privacy Compliance:** Unpaid Gemini Free Tier terms allow Google to use prompts/responses for product improvement; before handling real customer phone numbers, order IDs, or messages, switch to a billing-linked paid Gemini project or Groq Zero Data Retention (ZDR) with explicit legal review and PII redaction before LLM calls.
 2. **Deterministic Catalog Cards for SKU/Pricing Queries:** Replace free-form LLM summarization on `purchase_intent` with structured product/pack/payment data pulled from a single JSON catalog source so `gemini-3.5-flash-lite` never drops a SKU variant (like Hazelnut 6-pack).
 3. **Hybrid Semantic/Classifier Gates:** Replace brittle regex-only anger/order-status matching with a tiny local classifier or embedding similarity check so unseen phrasing (`HQ09`, `HQ10`) is still caught at low cost.
-4. **Larger Human-Evaluated Test Set & CI Regression Gate:** Expand from 15/10 questions to 100+ real anonymized support tickets scored by two independent human reviewers, and gate prompt/KB edits on automated safety + grounding regressions.
+4. **Part C Web Dashboard & Live Courier Webhooks:** Wrap the pure-Python `part_c` service layer (`search.py`, `flags.py`, `replies.py`) in a FastAPI/Jinja2 support dashboard with ticket status transitions (`open` → `closed` on reply), dispatch-SLA alerting (`packed >48h`), and courier webhook ingestion (Delhivery/BlueDart) to surface verified live ETAs.
+5. **Larger Human-Evaluated Test Set & CI Regression Gate:** Expand from 15/10 questions to 100+ real anonymized support tickets scored by two independent human reviewers, and gate prompt/KB/SQL changes on automated safety, grounding, and `EXPLAIN QUERY PLAN` regressions.

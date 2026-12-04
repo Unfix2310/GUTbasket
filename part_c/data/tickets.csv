@@ -1,0 +1,121 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9876500101,2026-11-23T12:00:00,whatsapp,Order DB10001 has not reached Ahmedabad yet,open
+T504,9876500101,2026-11-25T12:00:00,email,"Still waiting on DB10001, any update?",open
+T505,9876500101,2026-11-26T08:00:00,phone,Please escalate Delhivery delivery immediately,open
+T506,9876500102,2026-11-24T12:00:00,whatsapp,Where is my DTDC shipment?,open
+T507,9876500102,2026-11-26T06:00:00,chat,Following up again on my coffee beans order,open
+T508,9876500103,2026-11-25T22:00:00,whatsapp,Has my new cold brew pack shipped?,open
+T509,9876500103,2026-11-26T02:00:00,email,Checking AWB for my recent order,open
+T510,9876500103,2026-11-26T07:00:00,whatsapp,Also DB10003 from last week is still pending,open
+T511,9876500103,2026-11-26T10:00:00,chat,Need an update today please,open
+T512,9876500104,2026-11-25T16:00:00,whatsapp,When will my hazelnut cold brew arrive?,open
+T513,9876500104,2026-11-26T09:00:00,email,Can you share tracking details for latest order?,open
+T514,9876500105,2026-11-25T12:00:00,whatsapp,App says delivered but security guard has no parcel,open
+T515,9876500105,2026-11-26T05:00:00,phone,Please check proof of delivery for DB10014,open
+T516,9876500106,2026-11-25T10:00:00,whatsapp,"I placed an order from another number, where is it?",open
+T517,9876500106,2026-11-26T07:00:00,email,Following up on my delivery inquiry,open
+T518,9876500107,2026-11-26T04:00:00,whatsapp,Where is my instant coffee pack right now?,open
+T519,9876500107,2026-11-11T12:00:00,email,Earlier inquiry about brew ratio,closed
+T520,9876500107,2026-11-14T12:00:00,chat,Invoice copy request,closed
+T521,9876500108,2026-11-06T12:00:00,whatsapp,Previous order resolved,closed
+T522,9876500108,2026-11-08T12:00:00,email,Address correction done,closed
+T523,9876500108,2026-11-12T12:00:00,phone,"Delivered on time, thanks",closed
+T524,9876500109,2026-11-26T03:00:00,whatsapp,Do you ship cold brew to Jaipur?,open
+T525,9876500110,2026-11-26T01:00:00,chat,Payment debited but no order confirmation yet,open
+T526,9876500111,2026-11-25T23:00:00,email,"Messaged from my work phone, checking order status",open
+T527,9876500112,2026-11-25T21:00:00,email,"My order was returned last week, please process my refund ASAP",open
+T528,9122500131,2026-11-24T01:12:00,email,"Got the tracking ID, thanks for the quick help",closed
+T529,7542621108,2026-11-15T14:30:00,chat,"Hi team, please share current delivery status",open
+T530,6713219781,2026-11-17T05:17:00,phone,Still waiting for tracking update on my coffee order,open
+T531,8801611993,2026-11-14T23:08:00,email,"Order hasn't arrived yet, can you check with courier?",open
+T532,6803132646,2026-11-21T21:41:00,phone,"Courier delivered it today afternoon, closing this",closed
+T533,6194782734,2026-11-20T01:01:00,email,Wanted to update my delivery pin code before dispatch,closed
+T534,7257553274,2026-11-18T00:10:00,email,"Hi team, please share current delivery status",open
+T535,9690945624,2026-11-19T12:27:00,chat,"Got the tracking ID, thanks for the quick help",closed
+T536,7787906704,2026-11-20T20:30:00,phone,"My parcel shows no movement for days, please help",open
+T537,6080792472,2026-11-18T21:07:00,phone,"Order was returned, please check and help with refund",open
+T538,9365830215,2026-11-18T01:12:00,chat,"Thanks, received the parcel in good condition!",closed
+T539,9105702499,2026-11-17T17:38:00,email,"Order was returned, please check and help with refund",open
+T540,9261846370,2026-11-22T03:47:00,phone,Any update on dispatch? Need this before the weekend,open
+T541,9261704064,2026-11-17T08:10:00,chat,"My parcel shows no movement for days, please help",open
+T542,8077390472,2026-11-22T04:09:00,email,"Got the tracking ID, thanks for the quick help",closed
+T543,9261846370,2026-11-21T06:50:00,phone,"Order was returned, please check and help with refund",open
+T544,7345236735,2026-11-25T11:11:00,chat,"Got the tracking ID, thanks for the quick help",closed
+T545,7901115118,2026-11-13T12:23:00,chat,where is my order??,open
+T546,9516854671,2026-11-19T03:43:00,phone,"Order was returned, please check and help with refund",open
+T547,7741536135,2026-11-23T14:04:00,whatsapp,"My parcel shows no movement for days, please help",open
+T548,7534366139,2026-11-23T05:23:00,phone,Wanted to update my delivery pin code before dispatch,closed
+T549,9615683222,2026-11-21T05:40:00,phone,Any update on dispatch? Need this before the weekend,open
+T550,6049203558,2026-11-25T00:05:00,phone,"My parcel shows no movement for days, please help",open
+T551,8096961971,2026-11-21T21:49:00,phone,"Got the tracking ID, thanks for the quick help",closed
+T552,8320632895,2026-11-19T08:48:00,phone,"Courier delivered it today afternoon, closing this",closed
+T553,9305100495,2026-11-25T23:52:00,whatsapp,"Got the tracking ID, thanks for the quick help",closed
+T554,9294721069,2026-11-16T01:09:00,whatsapp,"Thanks, received the parcel in good condition!",closed
+T555,9103685265,2026-11-14T09:33:00,whatsapp,"Courier delivered it today afternoon, closing this",closed
+T556,6948481449,2026-11-14T04:39:00,whatsapp,"Thanks, received the parcel in good condition!",closed
+T557,9893381017,2026-11-14T13:11:00,whatsapp,"Hi team, please share current delivery status",open
+T558,9103685265,2026-11-24T14:24:00,chat,Wanted to update my delivery pin code before dispatch,closed
+T559,9965953266,2026-11-17T06:08:00,phone,"Got the tracking ID, thanks for the quick help",closed
+T560,9026870011,2026-11-23T05:19:00,phone,"Thanks, received the parcel in good condition!",closed
+T561,9350236225,2026-11-19T05:31:00,chat,"Thanks, received the parcel in good condition!",closed
+T562,6252082631,2026-11-26T07:21:00,chat,"Thanks, received the parcel in good condition!",closed
+T563,9236696312,2026-11-17T08:51:00,phone,"Order hasn't arrived yet, can you check with courier?",open
+T564,6377895080,2026-11-19T11:26:00,chat,Wanted to update my delivery pin code before dispatch,closed
+T565,7253691745,2026-11-14T03:51:00,email,Wanted to update my delivery pin code before dispatch,closed
+T566,7985125921,2026-11-24T07:59:00,whatsapp,"Hi team, please share current delivery status",open
+T567,6723668399,2026-11-24T23:40:00,phone,"Order hasn't arrived yet, can you check with courier?",open
+T568,9119385981,2026-11-19T23:50:00,chat,Any update on dispatch? Need this before the weekend,open
+T569,7902486082,2026-11-21T19:11:00,phone,"Thanks, received the parcel in good condition!",closed
+T570,8542678844,2026-11-17T01:53:00,chat,"Thanks, received the parcel in good condition!",closed
+T571,6151136695,2026-11-22T00:36:00,whatsapp,"Got the tracking ID, thanks for the quick help",closed
+T572,7844511703,2026-11-22T01:11:00,chat,"Thanks, received the parcel in good condition!",closed
+T573,7204235259,2026-11-15T15:02:00,whatsapp,Wanted to update my delivery pin code before dispatch,closed
+T574,9891816852,2026-11-16T00:13:00,phone,"My parcel shows no movement for days, please help",open
+T575,8493460064,2026-11-24T12:09:00,phone,"Order was returned, please check and help with refund",open
+T576,6835147672,2026-11-16T17:59:00,whatsapp,"Got the tracking ID, thanks for the quick help",closed
+T577,9907638182,2026-11-24T07:38:00,phone,"Courier delivered it today afternoon, closing this",closed
+T578,6258633898,2026-11-12T13:41:00,email,"Thanks, received the parcel in good condition!",closed
+T579,7814799481,2026-11-18T03:04:00,chat,"Thanks, received the parcel in good condition!",closed
+T580,9261846370,2026-11-19T13:58:00,email,Wanted to update my delivery pin code before dispatch,closed
+T581,9001815992,2026-11-23T17:27:00,email,Wanted to update my delivery pin code before dispatch,closed
+T582,6427499187,2026-11-25T03:22:00,email,"Courier delivered it today afternoon, closing this",closed
+T583,8546397165,2026-11-23T02:34:00,email,Wanted to update my delivery pin code before dispatch,closed
+T584,8377577220,2026-11-22T14:37:00,whatsapp,Wanted to update my delivery pin code before dispatch,closed
+T585,7573528321,2026-11-19T22:35:00,phone,"Courier delivered it today afternoon, closing this",closed
+T586,9165627642,2026-11-25T21:39:00,whatsapp,"Order was returned, please check and help with refund",open
+T587,7882403818,2026-11-23T09:02:00,chat,"Thanks, received the parcel in good condition!",closed
+T588,6723668399,2026-11-13T16:14:00,email,Wanted to update my delivery pin code before dispatch,closed
+T589,9516854671,2026-11-21T16:55:00,chat,Still waiting for tracking update on my coffee order,open
+T590,6914122100,2026-11-16T13:34:00,chat,Wanted to update my delivery pin code before dispatch,closed
+T591,8070772317,2026-11-26T10:41:00,chat,"Got the tracking ID, thanks for the quick help",closed
+T592,6997385005,2026-11-14T22:37:00,whatsapp,"Order was returned, please check and help with refund",open
+T593,8491819409,2026-11-14T06:48:00,email,Wanted to update my delivery pin code before dispatch,closed
+T594,6629712082,2026-11-23T09:46:00,whatsapp,Still waiting for tracking update on my coffee order,open
+T595,9105702499,2026-11-13T08:54:00,email,"Order hasn't arrived yet, can you check with courier?",open
+T596,7135528741,2026-11-20T00:39:00,chat,Any update on dispatch? Need this before the weekend,open
+T597,6717112652,2026-11-18T11:18:00,email,where is my order??,open
+T598,9250785761,2026-11-22T05:49:00,whatsapp,Wanted to update my delivery pin code before dispatch,closed
+T599,9174008639,2026-11-21T09:50:00,chat,"My parcel shows no movement for days, please help",open
+T600,6814763202,2026-11-16T03:06:00,phone,Wanted to update my delivery pin code before dispatch,closed
+T601,8807873857,2026-11-14T03:35:00,chat,Wanted to update my delivery pin code before dispatch,closed
+T602,6682259766,2026-11-14T19:32:00,whatsapp,"Courier delivered it today afternoon, closing this",closed
+T603,7896534803,2026-11-19T06:39:00,email,"Courier delivered it today afternoon, closing this",closed
+T604,6955010559,2026-11-16T01:11:00,chat,"Thanks, received the parcel in good condition!",closed
+T605,6564852025,2026-11-15T09:44:00,whatsapp,"Courier delivered it today afternoon, closing this",closed
+T606,9294721069,2026-11-14T20:52:00,whatsapp,Wanted to update my delivery pin code before dispatch,closed
+T607,9124683417,2026-11-23T21:25:00,phone,Wanted to update my delivery pin code before dispatch,closed
+T608,7505196410,2026-11-17T03:25:00,whatsapp,"Hi team, please share current delivery status",open
+T609,9697756796,2026-11-15T13:48:00,email,Wanted to update my delivery pin code before dispatch,closed
+T610,8866647391,2026-11-18T21:27:00,email,where is my order??,open
+T611,6152336745,2026-11-21T13:16:00,email,"Courier delivered it today afternoon, closing this",closed
+T612,7845436943,2026-11-22T22:20:00,email,"Hi team, please share current delivery status",open
+T613,6723668399,2026-11-13T10:33:00,email,"Courier delivered it today afternoon, closing this",closed
+T614,9409760584,2026-11-17T21:42:00,chat,"Got the tracking ID, thanks for the quick help",closed
+T615,7073669588,2026-11-23T13:14:00,phone,"Thanks, received the parcel in good condition!",closed
+T616,7068747287,2026-11-14T14:18:00,phone,"Order hasn't arrived yet, can you check with courier?",open
+T617,6693663866,2026-11-25T00:57:00,chat,Wanted to update my delivery pin code before dispatch,closed
+T618,9592362342,2026-11-23T00:12:00,email,"Got the tracking ID, thanks for the quick help",closed
+T619,7845436943,2026-11-18T02:23:00,email,Wanted to update my delivery pin code before dispatch,closed
+T620,8438460431,2026-11-20T13:52:00,chat,Still waiting for tracking update on my coffee order,open

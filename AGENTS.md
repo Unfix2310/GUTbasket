@@ -10,7 +10,7 @@ This repository contains the take-home assignment for **Daily Brew** (Part B: Br
 - `eval/` — `dev_questions.txt` (for calibration), `questions.txt` (15 frozen test questions), and `expected.md` (1-line expected criteria).
 - `results/` — Saved JSON outputs, manual `scores.csv`, and generated `benchmark.md`.
 - `tests/` — Automated pytest acceptance tests.
-- `part_c/` — Internal order support tool (added in Part C phase).
+- `part_c/` — Internal order support tool (`db.py`, `generate_data.py`, `search.py`, `flags.py`, `replies.py`, `benchmark.py`, `cli.py`, `data/orders.csv`, `data/tickets.csv`).
 - `ai-logs/` — Raw/exported AI coding transcripts.
 - `AI_NOTES.md` — Genuine AI mistakes caught and decisions made against AI suggestions.
 
@@ -32,6 +32,11 @@ This repository contains the take-home assignment for **Daily Brew** (Part B: Br
 6. **Never commit secrets** — `.env` must stay gitignored; only `.env.example` is tracked.
 7. **Medical safety**: Brew Buddy never gives medical advice. Pregnancy, heart, BP, diabetes, and medication queries must refer customers to a doctor (`kb-003`), enforced via both prompt and output validation.
 8. **No fake AI mistakes** — only log genuine catches and disagreements in `AI_NOTES.md`.
+9. **Part C integrity & safety rules**:
+   - Store SQL `NULL` (not `""`) for `courier` and `awb` on `packed` orders so the partial unique index `idx_orders_awb_unique` applies cleanly.
+   - Always bind SQLite parameters with `?` placeholders; never format user input into SQL.
+   - Never compare `'T'`-separated ISO-8601 timestamps against SQLite `datetime(...)` space-separated strings or wrap indexed `created_at` columns in `julianday()`.
+   - Suggested replies must use only verified DB columns and never invent tracking URLs, delivery dates/ETAs, or refund approvals (`T502` hands over to the refunds team).
 
 ## Commands
 ```bash
@@ -41,4 +46,9 @@ pip install -r requirements.txt
 cp .env.example .env
 pytest -q
 python3 baseline.py && python3 -m part_b.optimized && python3 -m part_b.telemetry
+python3 -m part_c search 9876500011
+python3 -m part_c flags --ref-date 2026-11-26T12:00:00
+python3 -m part_c tickets --only-flagged
+python3 -m part_c reply T502
+python3 -m part_c benchmark
 ```
