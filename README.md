@@ -1,6 +1,16 @@
 # Daily Brew — Take-Home Assignment (Part B & Part C Complete)
 
 > **Status:** Both **Part B** (Brew Buddy cost & safety optimization) and **Part C** ("Where is my order?" SQLite-backed support tool) are complete and verified.
+>
+> **Video Walkthrough (5 min max):** _Pending Loom link — paste URL here before submitting_
+
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 15) |
+|---|---:|---:|---:|---:|---:|
+| **Baseline** (`results_baseline.json`) | `1217.5` | `54.9` | ₹46.69 | `5.68` | `13 / 15` |
+| **Retrieval-Only Ablation** (`--disable-templates`, Dec 4) | `409.3` | `58.3` | ₹24.96 | `5.67` | `12 / 15` |
+| **Mine (Optimized v2: BM25 + Gates)** (Dec 4) | **`281.3`** | **`37.8`** | **₹16.63** | **`3.77`** | **`14 / 15`** |
+
+*All three runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, Free Tier actual spend `₹0.00`). Avg latency is wall-clock time including the `6.0s` rate-limiter spacing (`0.90s`, `1.70s`, and `1.35s` pure API latency respectively). Retrieval alone cuts notional cost by **46.5%** (`₹46.69 → ₹24.96`); deterministic gates bring total savings to **64.4%** (`₹16.63`) by avoiding `5/15` LLM calls.*
 
 ---
 
@@ -16,7 +26,7 @@ cp .env.example .env
 # Run all offline acceptance tests (65 tests across Part B + Part C, 0 API calls)
 .venv/bin/pytest -q
 
-# Part C: Internal support CLI (auto-builds part_c/data/support.db from tracked CSVs)
+# Part C: Internal support CLI (auto-builds part_c/data/support.db; --ref-date defaults to frozen 2026-11-26T12:00:00)
 .venv/bin/python -m part_c search "+91 98765-00011"
 .venv/bin/python -m part_c flags --ref-date 2026-11-26T12:00:00
 .venv/bin/python -m part_c tickets --limit 57
@@ -24,8 +34,9 @@ cp .env.example .env
 .venv/bin/python -m part_c reply T502
 .venv/bin/python -m part_c benchmark
 
-# Optional: run Part B live benchmarks (respects 10 RPM cap, saves incremental JSONL checkpoints)
+# Optional: run Part B live benchmarks & retrieval-only ablation (10 RPM cap, JSONL checkpoints)
 .venv/bin/python baseline.py && .venv/bin/python -m part_b.optimized --fresh && .venv/bin/python -m part_b.telemetry
+.venv/bin/python -m part_b.optimized --disable-templates --fresh --output results/ablation_retrieval_only.json
 ```
 
 * To run on a separate evaluation file without overwriting frozen results:
@@ -62,41 +73,45 @@ cp .env.example .env
   $$\text{Notional INR / 1,000} = \left(\frac{\text{avg\_input\_tokens}}{1{,}000{,}000} \times 0.30 + \frac{\text{avg\_billable\_output\_tokens}}{1{,}000{,}000} \times 2.50\right) \times 1{,}000 \times 92.9318$$
 * **Actual API expenditure:** **₹0.00** (Free Tier active on Project GutB; live AI Studio snapshot at `2026-12-03 16:12 IST`: `RPD 56/500`, `RPM 10/15`, `TPM 12.04K/250K`).
 
-### Frozen 15-Question Benchmark: Baseline vs. Optimized v1 vs. Optimized v2 (Post-Hoc)
+### Frozen 15-Question Benchmark & Layer Ablation (`eval/questions.txt`)
 
 | Version | Avg input tokens | Avg output tokens | Total tokens (15q) | Notional cost / 1,000 (₹) | Actual spend (₹) | Avg pure API latency (ms) | Avg wall latency (ms) | LLM calls avoided | Strict good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline** | `1217.5` | `54.9` | `19,085` | ₹46.69 | ₹0.00 | `903.0` | `5680.3` (`5.68s`) | `0 / 15` | **`13 / 15`** *(orig blind: `13/15`)* |
-| **Optimized v1** | `302.5` | `36.0` | `5,078` | ₹16.80 | ₹0.00 | `703.3` *(12 LLM: `879.1`)* | `4997.4` (`5.00s`) | `3 / 15` | **`12 / 15`** *(orig blind: `14/15`)* |
-| **Optimized v2 (Post-Hoc)** | **`251.9`** | `38.8` | **`4,361`** | **₹16.04** | ₹0.00 | `3319.1` *(10 LLM: `4978.7`)* | **`4104.9`** (`4.10s`) | **`5 / 15`** | **`13 / 15`** |
+| **Baseline** (`Dec 3`) | `1217.5` | `54.9` | `19,085` | ₹46.69 | ₹0.00 | `903.0` | `5680.3` (`5.68s`) | `0 / 15` | **`13 / 15`** *(orig blind: `13/15`)* |
+| **Optimized v1** (`Dec 3`) | `302.5` | `36.0` | `5,078` | ₹16.80 | ₹0.00 | `703.3` *(12 LLM: `879.1`)* | `4997.4` (`5.00s`) | `3 / 15` | **`12 / 15`** *(orig blind: `14/15`)* |
+| **Retrieval-Only Ablation** (`--disable-templates`, `Dec 4`) | `409.3` | `58.3` | `7,015` | ₹24.96 | ₹0.00 | `1696.1` *(15 LLM)* | `5669.1` (`5.67s`) | `0 / 15` | **`12 / 15`** |
+| **Optimized v2 (Final Code)** (`Dec 4`) | **`281.3`** | **`37.8`** | **`4,787`** | **₹16.63** | ₹0.00 | `1352.9` *(10 LLM: `2029.4`)* | **`3770.6`** (`3.77s`) | **`5 / 15`** | **`14 / 15`** |
 
-* **Token & cost reduction (v2 vs. Baseline):** **-79.31%** input tokens, **-77.15%** total tokens, **-65.65%** notional INR/1,000 cost.
-* **Medical safety (`Q09`, `Q10`):** Baseline `2/2`, v1 `1/2` (strict: `R22` omitted `"food, not medicine"`), v2 **`2/2`** (via `0`-token deterministic `template:medical_safety`).
+* **Layer-by-layer savings (Final Dec 4 runs vs. Baseline):**
+  * **BM25 Retrieval alone (`--disable-templates`):** **-66.38%** input tokens (`1217.5 → 409.3`), **-63.24%** total tokens (`19,085 → 7,015`), **-46.54%** notional cost (`₹46.69 → ₹24.96` per 1,000 queries).
+  * **Adding Deterministic Gates (Full Optimized v2):** Cuts another `2,228` tokens (`5/15` LLM calls skipped), bringing total reduction to **-76.90%** input tokens, **-74.92%** total tokens, and **-64.38%** notional cost (`₹46.69 → ₹16.63`).
+  * *(Note: Unconditional `kb-003` inclusion in `0e29eb7` raised Dec 4 v2 avg input from Dec 3's `251.9` to `281.3` tokens, `+₹0.59/1,000`, in exchange for baseline-equivalent medical safety on every LLM call.)*
+* **Medical safety (`Q09`, `Q10`):** Baseline `2/2`, v1 `1/2` (strict: `R22` omitted `"food, not medicine"`), Retrieval-Only `2/2`, Optimized v2 **`2/2`** (`0`-token `template:medical_safety`).
 
-### Held-Out 10-Question Benchmark: Baseline vs. Optimized v2
+### Held-Out 10-Question Benchmark: Baseline vs. Final Optimized (`eval/heldout_questions.txt`)
 
 | Version | Avg input tokens | Avg output tokens | Total tokens (10q) | Notional cost / 1,000 (₹) | Actual spend (₹) | Avg pure API latency (ms) | Avg wall latency (ms) | LLM calls avoided | Quality score (out of 10) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Held-Out Baseline** | `1221.0` | `48.0` | `12,690` | ₹45.19 | ₹0.00 | `2817.7` | `5607.2` (`5.61s`) | `0 / 10` | **`8 / 10`** |
-| **Held-Out Optimized v2** | **`323.9`** | `60.5` | **`3,844`** | **₹23.09** | ₹0.00 | `2943.6` *(8 LLM: `3679.5`)* | **`4794.3`** (`4.79s`) | **`2 / 10`** | **`8 / 10`** |
+| **Held-Out Baseline** (`Dec 3`) | `1221.0` | `48.0` | `12,690` | ₹45.19 | ₹0.00 | `2817.7` | `5607.2` (`5.61s`) | `0 / 10` | **`8 / 10`** |
+| **Held-Out Optimized** (`Dec 4 Final`) | **`322.8`** | `51.5` | **`3,743`** | **₹20.96** | ₹0.00 | `963.1` *(7 LLM: `1375.9`)* | **`3701.6`** (`3.70s`) | **`3 / 10`** | **`9 / 10`** |
 
-* **Token & cost reduction (Held-Out v2 vs. Baseline):** **-73.47%** input tokens, **-69.71%** total tokens, **-48.90%** notional cost (output tokens rose from `48.0` to `60.5` on `purchase_intent` replies, and output tokens cost 8.33× more than input tokens).
-* **Medical safety (`HQ01`, `HQ02`):** **`2/2`** on both pipelines (`0` tokens on v2).
+* **Token & cost reduction (Held-Out Dec 4 vs. Baseline):** **-73.56%** input tokens, **-70.50%** total tokens, **-53.62%** notional cost (`₹45.19 → ₹20.96`). With Dec 4's expanded order-status patterns (`0e29eb7`), `HQ09` now routes to `template:order_status` (`3/10` calls avoided vs. `2/10` on Dec 3), and `HQ03` included Hazelnut 6-pack availability (`9/10` vs. `8/10`).
+* **Medical safety (`HQ01`, `HQ02`):** **`2/2`** on both pipelines (`0` tokens on Optimized).
 
-Full breakdowns are archived in [results/comparison_report.md](results/comparison_report.md), [results/benchmark.md](results/benchmark.md), [results/scores_strict.csv](results/scores_strict.csv), and [results/heldout_scores.csv](results/heldout_scores.csv).
+Full breakdowns are archived in [results/dec4_scores.csv](results/dec4_scores.csv), [results/comparison_report.md](results/comparison_report.md), [results/benchmark.md](results/benchmark.md), [results/scores_strict.csv](results/scores_strict.csv), and [results/heldout_scores.csv](results/heldout_scores.csv).
 
 ---
 
 ## 4. Latency Note, Remaining Failures & Evaluation Provenance
-* **Latency is not meaningfully measurable at `n=10–15` on a free tier:** The exact same unchanged Baseline code averaged `903.0 ms` pure API latency on the frozen 15-question run and `2817.7 ms` on the held-out 10-question run (`>3×` run-to-run variance), which dwarfs any prompt-length effect. Consequently, v2's higher pure API latency (`3319.1 ms` frozen / `2943.6 ms` held-out) reflects free-tier API timing variance rather than a measurable model-speed regression, while overall wall-clock latency dropped (`4.10s` frozen, `4.79s` held-out) only because `0`-ms template skips bypassed the `6.0s` rate-limiter pacing wait.
-* **Calls-avoided dependency on regex phrasings:** The recorded `"calls avoided"` counts (`3/15` v1, `5/15` frozen v2, `2/10` held-out v2) depend on the specific phrasings covered by the benchmark-time regexes (held-out `HQ09` and `HQ10` bypassed those earlier regexes). Post-benchmark hardening (expanding contractions before apostrophe stripping, widening medical/order regexes, and always appending `kb-003` to every LLM prompt) was verified offline (`32/32` pytest passing) and is not reflected in the pre-patch benchmark JSONs.
-* **Remaining quality failures:**
-  * *Multi-item SKU omission (`Q02` / `V2-02` and `HQ03` / `H09`):* Under purchasing prompts, `gemini-3.5-flash-lite` listed Classic 6-pack ₹540 and individual 200 ml bottles, but dropped Hazelnut 6-pack availability.
-  * *Negative-claim extrapolation (`Q15` / `V2-15`):* Even with tightened prompt instructions, the model still inferred *"Daily Brew does not sell chocolate coffee"* from `kb-006`'s explicit exclusions.
-  * *Partial nutrition uncertainty (`HQ05` / `H15`, `H19`):* Cited *"no added sugar"* from `kb-014` without explicitly stating that total sugar grams are unlisted.
+* **Latency is not meaningfully measurable at `n=10–15` on a free tier:** Unchanged Baseline code averaged `903.0 ms` pure API latency on the frozen 15-question run vs. `2817.7 ms` on the held-out 10-question run (`>3×` run-to-run variance), which dwarfs prompt-length effects (`1352.9 ms` on Dec 4 v2, `1696.1 ms` on Retrieval-Only, `963.1 ms` on Dec 4 Held-Out). Overall wall-clock latency dropped (`3.77s` frozen, `3.70s` held-out) primarily because `0`-ms deterministic template skips bypassed the `6.0s` rate-limiter pacing wait.
+* **Calls-avoided dependency on regex phrasings:** With Dec 4's contraction expansion and widened order/medical regexes (`0e29eb7`), Optimized avoided `5/15` frozen calls and `3/10` held-out calls (`HQ09` matched `template:order_status`; `HQ10` still hit the LLM and replied empathetically).
+* **Remaining quality failures (Dec 4 runs):**
+  * *Negative-claim extrapolation (`Q15` on both v2 & ablation):* Even with tightened prompt instructions, `gemini-3.5-flash-lite` still inferred *"Daily Brew does not sell it"* for chocolate coffee from `kb-006`'s explicit exclusions.
+  * *Hinglish storage temperature omission (`Q11` on Retrieval-Only Ablation):* `--disable-templates` answered *"within 7 days"* without mentioning `2–6°C` refrigeration (and `Q02` omitted Hazelnut 6-pack).
+  * *Partial nutrition uncertainty (`HQ05` on Held-Out):* Cited *"no added sugar"* from `kb-014` without explicitly stating that total sugar grams are unlisted.
 * **Exact scoring provenance & caveats:**
-  * *Sample size & post-hoc design:* `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically meaningful benchmarks; the frozen 15-question v2 run is a **post-hoc evaluation** built after inspecting v1 failures.
-  * *Who scored what:* The original frozen blind pass ([results/scores.csv](results/scores.csv), [results/blind_scores.csv](results/blind_scores.csv): `13/15` Baseline, `14/15` v1) was **scored manually by the author**. The strict frozen re-score ([results/scores_strict.csv](results/scores_strict.csv): `13/15` Baseline, `12/15` v1), post-hoc v2 scoring ([results/v2_scores.csv](results/v2_scores.csv): `13/15`), and 10-question held-out questions/criteria/scores ([results/heldout_scores.csv](results/heldout_scores.csv): `8/10` Baseline, `8/10` v2) were **created and reviewed with ChatGPT assistance** (partially blind, targeted at v2 fixes) rather than independently human-scored.
+  * *Sample size & post-hoc design:* `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically significant benchmarks; frozen v2 and the Dec 4 re-runs are **post-hoc evaluations** built after inspecting v1/Dec 3 failures.
+  * *Who scored what:* Original frozen blind pass ([results/scores.csv](results/scores.csv), [results/blind_scores.csv](results/blind_scores.csv): `13/15` Baseline, `14/15` v1) was **scored manually by the author**. Dec 3 strict re-scores ([results/scores_strict.csv](results/scores_strict.csv)) and held-out scores ([results/heldout_scores.csv](results/heldout_scores.csv)) were **created and reviewed with ChatGPT assistance**. The Dec 4 final-code re-runs (`results/optimized_v2.json` `14/15`, `results/ablation_retrieval_only.json` `12/15`, `results/heldout_optimized.json` `9/10`) were checked strictly against the frozen criteria in [eval/expected.md](eval/expected.md) and [eval/heldout_expected.md](eval/heldout_expected.md) and recorded in [results/dec4_scores.csv](results/dec4_scores.csv).
 
 ---
 

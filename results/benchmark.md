@@ -5,14 +5,16 @@
 
 | Version | Avg input tokens | Avg output tokens | Notional cost / 1,000 (₹) | Avg latency (s) | Good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|
-| Baseline | 1217.5 | 54.9 | ₹46.69 | 5.68 | 13/15 |
-| Mine (v1) | 302.5 | 36.0 | ₹16.80 | 5.0 | 12/15 |
-| Mine (v2, post-hoc) | 251.9 | 38.8 | ₹16.04 | 4.1 | 13/15 |
+| Baseline (Dec 3) | 1217.5 | 54.9 | ₹46.69 | 5.68 | 13/15 |
+| Mine (v1, Dec 3) | 302.5 | 36.0 | ₹16.80 | 5.00 | 12/15 |
+| Retrieval-Only Ablation (`--disable-templates`, Dec 4) | 409.3 | 58.3 | ₹24.96 | 5.67 | 12/15 |
+| Mine (v2, Dec 4 final) | 281.3 | 37.8 | ₹16.63 | 3.77 | 14/15 |
 
 ## Telemetry Breakdown
 
 | Version | Avg API latency (ms) | Avg wall latency (ms) | Avg reasoning tokens | Retries | Wait (ms) |
 |---|---:|---:|---:|---:|---:|
-| Baseline | 903.0 | 5680.3 | 0.0 | 0 | 71600.8 |
-| Mine (v1) | 703.3 | 4997.4 | 0.0 | 1 | 63011.6 |
-| Mine (v2, post-hoc) | 3319.1 | 4104.9 | 0.0 | 0 | 11765.6 |
+| Baseline (Dec 3) | 903.0 | 5680.3 | 0.0 | 0 | 71600.8 |
+| Mine (v1, Dec 3) | 703.3 | 4997.4 | 0.0 | 1 | 63011.6 |
+| Retrieval-Only Ablation (`--disable-templates`, Dec 4) | 1696.1 | 5669.1 | 0.0 | 0 | 59542.6 |
+| Mine (v2, Dec 4 final) | 1352.9 | 3770.6 | 0.0 | 0 | 36227.8 |

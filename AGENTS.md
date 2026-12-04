@@ -45,9 +45,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 pytest -q
-python3 baseline.py && python3 -m part_b.optimized && python3 -m part_b.telemetry
+python3 baseline.py && python3 -m part_b.optimized --fresh && python3 -m part_b.telemetry
+python3 -m part_b.optimized --disable-templates --fresh --output results/ablation_retrieval_only.json
 python3 -m part_c search 9876500011
 python3 -m part_c flags --ref-date 2026-11-26T12:00:00
+python3 -m part_c tickets --limit 57
 python3 -m part_c tickets --only-flagged
 python3 -m part_c reply T502
 python3 -m part_c benchmark
