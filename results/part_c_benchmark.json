@@ -6,52 +6,60 @@
       "orders": 1000,
       "tickets": 100,
       "db_size_no_index_mb": 0.164,
-      "db_size_indexed_mb": 0.262,
-      "index_build_ms": 6.4,
+      "db_size_indexed_mb": 0.277,
+      "index_build_ms": 5.19,
       "no_index": {
-        "phone_lookup_sorted": {
-          "median_ms": 0.0723,
-          "p95_ms": 0.0904
+        "phone_lookup_orders_only": {
+          "median_ms": 0.0613,
+          "p95_ms": 0.0783
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.0119,
-          "p95_ms": 0.0174
+        "lookup_customer_phone": {
+          "median_ms": 0.09,
+          "p95_ms": 0.1139
         },
-        "awb_to_all_orders": {
-          "median_ms": 0.14,
-          "p95_ms": 0.1596
+        "lookup_customer_order_id": {
+          "median_ms": 0.0974,
+          "p95_ms": 0.1215
+        },
+        "lookup_customer_awb": {
+          "median_ms": 0.1546,
+          "p95_ms": 0.174
         },
         "flag_delayed_shipped": {
-          "median_ms": 0.0999,
-          "p95_ms": 0.1205
+          "median_ms": 0.0868,
+          "p95_ms": 0.0959
         },
         "flag_multi_open_tickets": {
-          "median_ms": 0.0183,
-          "p95_ms": 0.0308
+          "median_ms": 0.0157,
+          "p95_ms": 0.0164
         },
         "delayed_match_count": 13,
         "multi_open_match_count": 0
       },
       "indexed": {
-        "phone_lookup_sorted": {
-          "median_ms": 0.0639,
-          "p95_ms": 0.1402
+        "phone_lookup_orders_only": {
+          "median_ms": 0.0288,
+          "p95_ms": 0.0378
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.0119,
-          "p95_ms": 0.0817
+        "lookup_customer_phone": {
+          "median_ms": 0.0621,
+          "p95_ms": 0.0802
         },
-        "awb_to_all_orders": {
-          "median_ms": 0.0476,
-          "p95_ms": 0.0894
+        "lookup_customer_order_id": {
+          "median_ms": 0.0712,
+          "p95_ms": 0.0882
+        },
+        "lookup_customer_awb": {
+          "median_ms": 0.0751,
+          "p95_ms": 0.0922
         },
         "flag_delayed_shipped": {
-          "median_ms": 0.047,
-          "p95_ms": 0.06
+          "median_ms": 0.0412,
+          "p95_ms": 0.0452
         },
         "flag_multi_open_tickets": {
-          "median_ms": 0.0113,
-          "p95_ms": 0.0133
+          "median_ms": 0.0093,
+          "p95_ms": 0.01
         },
         "delayed_match_count": 13,
         "multi_open_match_count": 0
@@ -61,52 +69,60 @@
       "orders": 100000,
       "tickets": 10000,
       "db_size_no_index_mb": 13.949,
-      "db_size_indexed_mb": 20.422,
-      "index_build_ms": 179.57,
+      "db_size_indexed_mb": 20.859,
+      "index_build_ms": 186.94,
       "no_index": {
-        "phone_lookup_sorted": {
-          "median_ms": 8.362,
-          "p95_ms": 8.7838
+        "phone_lookup_orders_only": {
+          "median_ms": 8.1034,
+          "p95_ms": 9.7711
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.0142,
-          "p95_ms": 0.0256
+        "lookup_customer_phone": {
+          "median_ms": 9.7368,
+          "p95_ms": 14.3032
         },
-        "awb_to_all_orders": {
-          "median_ms": 17.4123,
-          "p95_ms": 18.0922
+        "lookup_customer_order_id": {
+          "median_ms": 9.2301,
+          "p95_ms": 11.3828
+        },
+        "lookup_customer_awb": {
+          "median_ms": 17.5147,
+          "p95_ms": 18.9375
         },
         "flag_delayed_shipped": {
-          "median_ms": 11.4488,
-          "p95_ms": 11.8952
+          "median_ms": 11.2828,
+          "p95_ms": 11.8575
         },
         "flag_multi_open_tickets": {
-          "median_ms": 0.9446,
-          "p95_ms": 1.1517
+          "median_ms": 0.9652,
+          "p95_ms": 1.0373
         },
         "delayed_match_count": 1111,
         "multi_open_match_count": 16
       },
       "indexed": {
-        "phone_lookup_sorted": {
-          "median_ms": 0.0388,
-          "p95_ms": 0.0547
+        "phone_lookup_orders_only": {
+          "median_ms": 0.0363,
+          "p95_ms": 0.0442
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.0121,
-          "p95_ms": 0.014
+        "lookup_customer_phone": {
+          "median_ms": 0.068,
+          "p95_ms": 0.1011
         },
-        "awb_to_all_orders": {
-          "median_ms": 0.0445,
-          "p95_ms": 0.058
+        "lookup_customer_order_id": {
+          "median_ms": 0.0788,
+          "p95_ms": 0.097
+        },
+        "lookup_customer_awb": {
+          "median_ms": 0.0811,
+          "p95_ms": 0.095
         },
         "flag_delayed_shipped": {
-          "median_ms": 2.9648,
-          "p95_ms": 3.618
+          "median_ms": 2.9607,
+          "p95_ms": 3.4585
         },
         "flag_multi_open_tickets": {
-          "median_ms": 0.2809,
-          "p95_ms": 0.3022
+          "median_ms": 0.2851,
+          "p95_ms": 0.318
         },
         "delayed_match_count": 1111,
         "multi_open_match_count": 16
@@ -116,52 +132,60 @@
       "orders": 1000000,
       "tickets": 100000,
       "db_size_no_index_mb": 141.203,
-      "db_size_indexed_mb": 206.895,
-      "index_build_ms": 1930.75,
+      "db_size_indexed_mb": 211.297,
+      "index_build_ms": 2050.52,
       "no_index": {
-        "phone_lookup_sorted": {
-          "median_ms": 85.848,
-          "p95_ms": 92.6025
+        "phone_lookup_orders_only": {
+          "median_ms": 84.1306,
+          "p95_ms": 92.1365
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.018,
-          "p95_ms": 0.023
+        "lookup_customer_phone": {
+          "median_ms": 90.5392,
+          "p95_ms": 100.9467
         },
-        "awb_to_all_orders": {
-          "median_ms": 180.3218,
-          "p95_ms": 187.0393
+        "lookup_customer_order_id": {
+          "median_ms": 90.8336,
+          "p95_ms": 99.1931
+        },
+        "lookup_customer_awb": {
+          "median_ms": 184.2568,
+          "p95_ms": 192.6004
         },
         "flag_delayed_shipped": {
-          "median_ms": 121.6134,
-          "p95_ms": 123.4327
+          "median_ms": 120.2897,
+          "p95_ms": 125.8206
         },
         "flag_multi_open_tickets": {
-          "median_ms": 13.1371,
-          "p95_ms": 13.4822
+          "median_ms": 14.2,
+          "p95_ms": 14.5705
         },
         "delayed_match_count": 11383,
         "multi_open_match_count": 144
       },
       "indexed": {
-        "phone_lookup_sorted": {
-          "median_ms": 0.0408,
-          "p95_ms": 0.057
+        "phone_lookup_orders_only": {
+          "median_ms": 0.0437,
+          "p95_ms": 0.0606
         },
-        "order_id_pk_lookup": {
-          "median_ms": 0.0141,
-          "p95_ms": 0.0252
+        "lookup_customer_phone": {
+          "median_ms": 0.0739,
+          "p95_ms": 0.1439
         },
-        "awb_to_all_orders": {
-          "median_ms": 0.047,
-          "p95_ms": 0.0657
+        "lookup_customer_order_id": {
+          "median_ms": 0.08,
+          "p95_ms": 0.0905
+        },
+        "lookup_customer_awb": {
+          "median_ms": 0.0808,
+          "p95_ms": 0.1035
         },
         "flag_delayed_shipped": {
-          "median_ms": 48.0905,
-          "p95_ms": 48.8647
+          "median_ms": 47.0188,
+          "p95_ms": 51.192
         },
         "flag_multi_open_tickets": {
-          "median_ms": 2.7888,
-          "p95_ms": 2.8609
+          "median_ms": 2.8559,
+          "p95_ms": 2.9204
         },
         "delayed_match_count": 11383,
         "multi_open_match_count": 144
@@ -170,8 +194,12 @@
   },
   "query_plans": {
     "no_index": {
-      "1_phone_lookup_sorted": [
+      "1a_orders_by_phone_sorted": [
         "SCAN orders",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "1b_tickets_by_phone_sorted": [
+        "SCAN tickets",
         "USE TEMP B-TREE FOR ORDER BY"
       ],
       "2_order_id_pk": [
@@ -198,8 +226,11 @@
       ]
     },
     "indexed": {
-      "1_phone_lookup_sorted": [
+      "1a_orders_by_phone_sorted": [
         "SEARCH orders USING INDEX idx_orders_phone_created (customer_phone=?)"
+      ],
+      "1b_tickets_by_phone_sorted": [
+        "SEARCH tickets USING INDEX idx_tickets_phone_created (customer_phone=?)"
       ],
       "2_order_id_pk": [
         "SEARCH orders USING INDEX sqlite_autoindex_orders_1 (order_id=?)"
@@ -225,12 +256,12 @@
   "selectivity_contrast_100k_uniform": {
     "delayed_match_count": 10823,
     "no_index": {
-      "median_ms": 32.2186,
-      "p95_ms": 33.9927
+      "median_ms": 32.7585,
+      "p95_ms": 33.6218
     },
     "indexed": {
-      "median_ms": 34.9374,
-      "p95_ms": 35.5593
+      "median_ms": 34.6992,
+      "p95_ms": 37.7416
     }
   }
 }

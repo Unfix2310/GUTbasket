@@ -208,6 +208,18 @@ def test_explain_query_plans_use_indexes_without_temp_btrees(seeded_conn: sqlite
     assert "SCAN orders" not in phone_plan
     assert "USE TEMP B-TREE" not in phone_plan
 
+    tickets_phone_plan = " | ".join(
+        explain_query_plan(
+            seeded_conn,
+            "SELECT ticket_id, customer_phone, created_at, channel, message, status "
+            "FROM tickets WHERE customer_phone = ? ORDER BY created_at DESC, ticket_id DESC",
+            ("9876500011",),
+        )
+    )
+    assert "USING INDEX idx_tickets_phone_created" in tickets_phone_plan
+    assert "SCAN tickets" not in tickets_phone_plan
+    assert "USE TEMP B-TREE" not in tickets_phone_plan
+
     awb_plan = " | ".join(
         explain_query_plan(
             seeded_conn,
@@ -258,8 +270,9 @@ def test_explain_query_plans_use_indexes_without_temp_btrees(seeded_conn: sqlite
         "idx_orders_awb_unique",
         "idx_orders_shipped_created",
         "idx_tickets_open_phone",
+        "idx_tickets_phone_created",
     }
-    assert len([n for n in index_names if not n.startswith("sqlite_autoindex_")]) == 4
+    assert len([n for n in index_names if not n.startswith("sqlite_autoindex_")]) == 5
 
 
 # ---------------------------------------------------------------------------

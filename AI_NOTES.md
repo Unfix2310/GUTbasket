@@ -26,7 +26,7 @@ Documenting genuine cases where the AI got something wrong or sub-optimal, and o
 - **How it was caught:** Running offline `pytest` and calibrating on `eval/dev_questions.txt` caused `detect_order_status("My order hasn't arrived.")` to return `False`, while off-topic `"Who is the prime minister of India?"` scored `1.605` (and `"who won the IPL?"` scored `1.292`), bypassing `min_retrieval_score: 0.65`.
 - **How it was fixed:** Stripped apostrophes without inserting spaces in `normalize_text` (matching `hasnt`/`has not`) and added `_STOPWORDS` filtering in `part_b/retrieval.py`, dropping off-topic BM25 scores to `0.0`.
 
-*(Additional engineering note: Also caught that `.jsonl` checkpoints originally keyed only by question text, which could reuse stale answers across model, KB, or eval-set edits; fixed via `part_b/checkpoint.py` SHA-256 fingerprinting.)*
+*(Additional engineering notes: (a) In Part B, `.jsonl` checkpoints originally keyed only by question text, which could reuse stale answers across model, KB, or eval-set edits; fixed via `part_b/checkpoint.py` SHA-256 fingerprinting. (b) In Part C, `part_c/db.py` initially created only the partial open-ticket index `idx_tickets_open_phone` (`WHERE status = 'open'`), leaving the all-status `tickets` query inside `part_c/search.py`'s `lookup_customer` unindexed (`SCAN tickets + USE TEMP B-TREE FOR ORDER BY`); caught via end-to-end scaling review and fixed by adding `idx_tickets_phone_created ON tickets(customer_phone, created_at DESC, ticket_id DESC)`, verified in `tests/test_part_c.py` via `EXPLAIN QUERY PLAN` and end-to-end `part_c/benchmark.py` runs.)*
 
 ---
 

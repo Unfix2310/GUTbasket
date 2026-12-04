@@ -16,6 +16,7 @@ from part_c import DEFAULT_REF_DATE
 from part_c.db import apply_indexes, explain_query_plan, init_schema
 from part_c.flags import DELAYED_SHIPMENTS_SQL, MULTI_OPEN_TICKETS_SQL, compute_7day_cutoff_iso
 from part_c.replies import LATEST_ORDER_SQL
+from part_c.search import lookup_customer
 
 
 def _percentile(sorted_vals: list[float], pct: float) -> float:
@@ -165,30 +166,26 @@ def _run_suite_on_db(
     cutoff_iso: str,
 ) -> dict[str, object]:
     conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
     # Warm SQLite page cache cleanly before timed trials.
     conn.execute("SELECT COUNT(*) FROM orders").fetchone()
     conn.execute("SELECT COUNT(*) FROM tickets").fetchone()
 
-    def q_phone(i: int):
+    def q_phone_orders_only(i: int):
         p = phones[i % len(phones)]
         return conn.execute(
             "SELECT * FROM orders WHERE customer_phone = ? ORDER BY created_at DESC, order_id DESC",
             (p,),
         ).fetchall()
 
-    def q_order_id(i: int):
-        oid = order_ids[i % len(order_ids)]
-        return conn.execute("SELECT * FROM orders WHERE order_id = ?", (oid,)).fetchall()
+    def q_lookup_phone(i: int):
+        return lookup_customer(conn, phones[i % len(phones)], ref_date=DEFAULT_REF_DATE)
 
-    def q_awb_history(i: int):
-        awb = awbs[i % len(awbs)]
-        row = conn.execute("SELECT customer_phone FROM orders WHERE awb = ?", (awb,)).fetchone()
-        if row is None:
-            return []
-        return conn.execute(
-            "SELECT * FROM orders WHERE customer_phone = ? ORDER BY created_at DESC, order_id DESC",
-            (row[0],),
-        ).fetchall()
+    def q_lookup_order_id(i: int):
+        return lookup_customer(conn, order_ids[i % len(order_ids)], ref_date=DEFAULT_REF_DATE)
+
+    def q_lookup_awb(i: int):
+        return lookup_customer(conn, awbs[i % len(awbs)], ref_date=DEFAULT_REF_DATE)
 
     def q_flag_delayed(_i: int):
         return conn.execute(DELAYED_SHIPMENTS_SQL, (cutoff_iso,)).fetchall()
@@ -200,9 +197,10 @@ def _run_suite_on_db(
     multi_open_rows = len(q_flag_multi_open(0))
 
     metrics = {
-        "phone_lookup_sorted": _measure_ms(q_phone, trials),
-        "order_id_pk_lookup": _measure_ms(q_order_id, trials),
-        "awb_to_all_orders": _measure_ms(q_awb_history, trials),
+        "phone_lookup_orders_only": _measure_ms(q_phone_orders_only, trials),
+        "lookup_customer_phone": _measure_ms(q_lookup_phone, trials),
+        "lookup_customer_order_id": _measure_ms(q_lookup_order_id, trials),
+        "lookup_customer_awb": _measure_ms(q_lookup_awb, trials),
         "flag_delayed_shipped": _measure_ms(q_flag_delayed, trials),
         "flag_multi_open_tickets": _measure_ms(q_flag_multi_open, trials),
         "delayed_match_count": delayed_rows,
@@ -218,8 +216,13 @@ def collect_query_plans(db_path: Path, cutoff_iso: str) -> dict[str, list[str]]:
     conn.row_factory = sqlite3.Row
     try:
         queries = {
-            "1_phone_lookup_sorted": (
+            "1a_orders_by_phone_sorted": (
                 "SELECT * FROM orders WHERE customer_phone = ? ORDER BY created_at DESC, order_id DESC",
+                ("9876500011",),
+            ),
+            "1b_tickets_by_phone_sorted": (
+                "SELECT ticket_id, customer_phone, created_at, channel, message, status "
+                "FROM tickets WHERE customer_phone = ? ORDER BY created_at DESC, ticket_id DESC",
                 ("9876500011",),
             ),
             "2_order_id_pk": (
@@ -340,9 +343,10 @@ def format_benchmark_report(report: dict[str, object]) -> str:
             f"Index build: {data['index_build_ms']} ms"
         )
         for metric_key, label in (
-            ("phone_lookup_sorted", "Phone + Sort"),
-            ("order_id_pk_lookup", "Order ID PK"),
-            ("awb_to_all_orders", "AWB -> All Orders"),
+            ("phone_lookup_orders_only", "Orders Only (Phone)"),
+            ("lookup_customer_phone", "End-to-End (Phone)"),
+            ("lookup_customer_order_id", "End-to-End (Order ID)"),
+            ("lookup_customer_awb", "End-to-End (AWB)"),
             ("flag_delayed_shipped", "Flag: Shipped >7d"),
             ("flag_multi_open_tickets", "Flag: >1 Open Ticket"),
         ):

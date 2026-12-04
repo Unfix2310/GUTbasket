@@ -73,6 +73,11 @@ INDEX_STATEMENTS: tuple[str, ...] = (
     CREATE INDEX IF NOT EXISTS idx_tickets_open_phone
         ON tickets(customer_phone, ticket_id) WHERE status = 'open';
     """,
+    # Composite index: serves all-status ticket history per customer newest-first in lookup_customer
+    """
+    CREATE INDEX IF NOT EXISTS idx_tickets_phone_created
+        ON tickets(customer_phone, created_at DESC, ticket_id DESC);
+    """,
 )
 
 
