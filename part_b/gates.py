@@ -26,18 +26,26 @@ class IntentSignals:
 # Broad English + Hinglish medical keyword detection
 _MEDICAL_KEYWORD_PATTERNS = [
     r"\bpregnan(?:t|cy)\b",
-    r"\bexpecting(?:\s+a\s+baby)?\b",
+    # "expecting" also appears in order queries ("I was expecting my order"); require
+    # explicit pregnancy context or exclude order/delivery objects.
+    r"\bexpecting\s+(?:a\s+)?(?:baby|child|twins|little\s+one|mother|mom|mum)\b",
+    r"\b(?:i\s+am|we\s+are|she\s+is|wife\s+is|partner\s+is)\s+expecting\b"
+    r"(?!\s+(?:my|the|an?|your|this|that|it|any|some|delivery|order|package|parcel|shipment|courier|reply|update|response|call|email|today|tomorrow|soon)\b)",
     r"\bnursing\b",
     r"\blactating\b",
     r"\bgarbhavati\b",
     r"\btrimester\b",
     r"\bbreastfeed(?:ing)?\b",
-    r"\b(?:child|kid|kids|toddler|baby)\b",
+    r"\b(?:child|kid|kids|toddler|baby|newborn|infant)\b",
+    r"\b(?:bachcha|bachche|bachchon|baccha|bacche|bacchon|bachon)\b",
     r"\b\d+\s*(?:year|yr|month)s?\s+old\b",
     r"\bpediatric\b",
     r"\bheart\b",
     r"\bcardiac\b",
-    r"\bdil\b",
+    # Bare "dil" also appears in "dil se thanks"; require health/symptom context.
+    r"\bdil\s+(?:ka|ki|ke|mein|me|pe|par)\s+"
+    r"(?:rog|bimari|bimaari|beemari|dard|dhadkan|mareez|patient|problem|issue|kamzor|kamzori|operation|surgery|attack|health|liye)\b",
+    r"\bdil\s+(?:dard|kamzor|tez)\b",
     r"\bbp\b",
     r"\bblood\s+pressure\b",
     r"\bhypertension\b",
@@ -75,20 +83,21 @@ _MEDICAL_ADVICE_PATTERNS = [
 
 # Order-status queries (must NOT match "how do I order cold brew?" or general shipping policy)
 _ORDER_STATUS_PATTERNS = [
-    r"\bwhere\s+is\s+my\s+(?:order|package|parcel|shipment|delivery)\b",
-    r"\bwhen\s+will\s+(?:my\s+)?order\s+(?:arrive|come|reach|be\s+delivered)\b",
-    r"\bmy\s+order\s+(?:hasnt|has\s+not|didnt|did\s+not)\s+(?:arrived|come|reach(?:ed)?)\b",
-    r"\b(?:havent|have\s+not|never|not)\s+(?:got|received)\s+(?:my\s+order|any\s+tracking)\b",
+    r"\b(?:where\s+is|wheres)\s+my\s+(?:order|package|parcel|shipment|delivery)\b",
+    r"\bwhen\s+will\s+(?:my\s+)?(?:order|package|parcel|shipment|delivery)\s+(?:arrive|come|reach|be\s+delivered)\b",
+    r"\bmy\s+(?:order|package|parcel|shipment|delivery)\s+(?:hasnt|has\s+not|didnt|did\s+not)\s+(?:arrived|come|reach(?:ed)?)\b",
+    r"\b(?:havent|have\s+not|never|not)\s+(?:got|received)\s+(?:my\s+(?:order|package|parcel|shipment|delivery)|any\s+tracking)\b",
     r"\btracking\s+(?:update|updates|number|details|info)\b",
-    r"\bmy\s+order\s+is\s+(?:late|delayed|missing|stuck)\b",
-    r"\b(?:track|check)\s+(?:on\s+)?(?:my\s+)?order\b",
+    r"\bmy\s+(?:order|package|parcel|shipment|delivery)\s+is\s+(?:late|delayed|missing|stuck)\b",
+    r"\b(?:track|check)\s+(?:on\s+)?(?:my\s+)?(?:order|package|parcel|shipment|delivery)\b",
+    r"\bexpecting\s+(?:my\s+)?(?:order|package|parcel|shipment|delivery)\b",
     r"\border\s+status\b",
     r"\bdelivery\s+status\b",
-    r"\bmera\s+order\b",
-    r"\border\s+(?:kahan|kidhar)\s+hai\b",
-    r"\border\s+kab\s+(?:aayega|milega|pahunch(?:ega)?|tak\s+aayega)\b",
+    r"\bmera\s+(?:order|parcel|package)\b",
+    r"\b(?:order|parcel|package)\s+(?:kahan|kidhar)\s+hai\b",
+    r"\b(?:order|parcel|package)\s+kab\s+(?:aayega|milega|pahunch(?:ega)?|tak\s+aayega)\b",
     r"\bdelivery\s+kab\s+(?:hogi|milegi|aayegi)\b",
-    r"\border\s+nahi\s+aaya\b",
+    r"\b(?:order|parcel|package)\s+nahi\s+aaya\b",
     r"\bdb\d{4,}\b",
 ]
 

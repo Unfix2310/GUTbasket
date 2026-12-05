@@ -219,7 +219,7 @@ def cmd_flags(args: argparse.Namespace) -> int:
         conn.close()
 
 
-def _edit_via_editor_or_inline(initial_text: str) -> str:
+def _edit_via_editor_or_inline(initial_text: str) -> str | None:
     editor = os.environ.get("EDITOR")
     if sys.stdin.isatty() and editor:
         with tempfile.NamedTemporaryFile("w+", suffix=".txt", encoding="utf-8", delete=False) as tf:
@@ -228,12 +228,19 @@ def _edit_via_editor_or_inline(initial_text: str) -> str:
         try:
             subprocess.run([*shlex.split(editor), str(tmp_path)], check=True)
             return tmp_path.read_text(encoding="utf-8").strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"Editor failed ({exc}); cancelled without logging.")
+            return None
         finally:
             if tmp_path.exists():
                 tmp_path.unlink()
 
     print("Enter edited reply on a single line (or leave blank to keep suggested):")
-    edited = sys.stdin.readline().strip()
+    raw_line = sys.stdin.readline()
+    if raw_line == "":
+        print("\nNo input available during edit (EOF); nothing logged.")
+        return None
+    edited = raw_line.strip()
     return edited if edited else initial_text
 
 
@@ -274,13 +281,23 @@ def cmd_reply(args: argparse.Namespace) -> int:
         elif args.edit_text is not None:
             final_text = args.edit_text.strip()
         else:
-            choice = input("[A]ccept as-is / [E]dit / [C]ancel: ").strip().lower()
-            if choice in ("c", "cancel"):
+            try:
+                choice = input("[A]ccept as-is / [E]dit / [C]ancel: ").strip().lower()
+            except EOFError:
+                print(
+                    "\nNo input available (non-interactive); nothing logged. "
+                    "Use --accept or --edit-text to log a simulated send non-interactively."
+                )
+                return 2
+            if choice in ("", "c", "cancel"):  # Enter alone must never log a customer reply
                 print("Cancelled; nothing logged.")
                 return 0
             if choice in ("e", "edit"):
-                final_text = _edit_via_editor_or_inline(suggested)
-            elif choice in ("a", "accept", ""):
+                edited_text = _edit_via_editor_or_inline(suggested)
+                if edited_text is None:
+                    return 2
+                final_text = edited_text
+            elif choice in ("a", "accept"):
                 final_text = suggested
             else:
                 print(f"Unrecognized choice '{choice}'. Cancelled.")
@@ -356,11 +373,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_flags.add_argument("--ref-date", type=str, default=DEFAULT_REF_DATE)
     p_flags.set_defaults(func=cmd_flags)
 
-    p_reply = sub.add_parser("reply", help="Review, optionally edit, and simulate-send a ticket reply")
+    p_reply = sub.add_parser(
+        "reply",
+        help="Review, optionally edit, and log a simulated ticket reply (no live message sent)",
+    )
     p_reply.add_argument("ticket_id", type=str)
     p_reply.add_argument("--ref-date", type=str, default=DEFAULT_REF_DATE)
-    p_reply.add_argument("--accept", action="store_true", help="Accept suggested reply as-is")
-    p_reply.add_argument("--edit-text", type=str, default=None, help="Supply edited reply directly")
+    reply_mode = p_reply.add_mutually_exclusive_group()
+    reply_mode.add_argument("--accept", action="store_true", help="Accept suggested reply as-is")
+    reply_mode.add_argument("--edit-text", type=str, default=None, help="Supply edited reply directly")
     p_reply.set_defaults(func=cmd_reply)
 
     p_bench = sub.add_parser("benchmark", help="Run 1k / 100k (/ 1M) SQLite index benchmarks")

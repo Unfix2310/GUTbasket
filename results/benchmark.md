@@ -3,7 +3,7 @@
 - Actual Free-Tier API Spend: **₹0.00**
 - USD/INR Rate: **92.9318** (RBI reference rate, 2026-12-02)
 
-| Version | Avg input tokens | Avg output tokens | Notional cost / 1,000 (₹) | Avg latency (s) | Good answers (out of 15) |
+| Version | Avg input tokens | Avg output tokens | Notional cost / 1,000 (₹) | Avg wall latency (s) | Good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|
 | Baseline (Dec 3) | 1217.5 | 54.9 | ₹46.69 | 5.68 | 13/15 |
 | Mine (v1, Dec 3) | 302.5 | 36.0 | ₹16.80 | 5.00 | 12/15 |

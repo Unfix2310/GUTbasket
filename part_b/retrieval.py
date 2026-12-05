@@ -153,7 +153,10 @@ def load_kb_entries(kb_glob: str | Path = "kb/*") -> list[KBEntry]:
     paths = sorted(glob.glob(str(kb_glob)))
     entries: list[KBEntry] = []
     for path in paths:
-        raw = Path(path).read_text(encoding="utf-8")
+        p = Path(path)
+        if not p.is_file():
+            continue
+        raw = p.read_text(encoding="utf-8")
         entry_id = Path(path).stem
         topic = ""
         text = raw.strip()

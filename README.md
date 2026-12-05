@@ -6,13 +6,13 @@
 >
 > **AI Logs:** Development transcripts and research notes are archived in [ai-logs/00-INDEX.md](ai-logs/00-INDEX.md) (see [AI_NOTES.md](AI_NOTES.md) for mistakes caught and decisions made against AI suggestions).
 
-| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 15) |
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg API latency (s) | Good answers (out of 15) |
 |---|---:|---:|---:|---:|---:|
-| **Baseline** (`results_baseline.json`) | `1217.5` | `54.9` | ₹46.69 | `5.68` | `13 / 15` |
-| **Retrieval-Only Ablation** (`--disable-templates`, Dec 4) | `409.3` | `58.3` | ₹24.96 | `5.67` | `12 / 15` |
-| **Mine (Optimized v2: BM25 + Gates)** (Dec 4) | **`281.3`** | **`37.8`** | **₹16.63** | **`3.77`** | **`14 / 15`** |
+| **Baseline** (`results_baseline.json`) | `1217.5` | `54.9` | ₹46.69 | `0.90` | `13 / 15` |
+| **Retrieval-Only Ablation** (`--disable-templates`, Dec 4) | `409.3` | `58.3` | ₹24.96 | `1.70` | `12 / 15` |
+| **Mine (Optimized v2: BM25 + Gates)** (Dec 4) | **`281.3`** | **`37.8`** | **₹16.63** | `1.35` *(2.03 on the 10 LLM calls)* | **`14 / 15`** |
 
-*All three runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, Free Tier actual spend `₹0.00`). Avg latency is wall-clock time including `6.0s` rate-limiter spacing (`0.90s`, `1.70s`, and `1.35s` pure API latency respectively). Retrieval alone cuts notional cost by **46.5%** (`₹46.69 → ₹24.96`); deterministic gates bring total savings to **64.4%** (`₹16.63`) by avoiding `5/15` LLM calls. On `n=15` diagnostic prompts, the 1-answer difference (`14/15` vs. `13/15`) lies within run-to-run sampling noise and does not establish statistically significant quality improvement.*
+*All three runs used `gemini-3.5-flash-lite` (`temperature: 0.2`, Free Tier actual spend `₹0.00`). Latency in this table is **pure model/API latency** (`0 ms` API time for local template responses, which still take sub-millisecond local gate/BM25 execution rather than zero user-perceived latency). End-to-end **wall-clock latency** (`5.68s` / `5.67s` / `3.77s`) is dominated by the `6.0s` free-tier rate-limiter wait per LLM call. Baseline ran on Dec 3 while Ablation and Optimized v2 ran on Dec 4, and all three API latencies lie within free-tier run-to-run noise (see §4). Retrieval alone cuts notional cost by **46.5%** (`₹46.69 → ₹24.96`); deterministic gates bring total savings to **64.4%** (`₹16.63`) by avoiding `5/15` LLM calls. On `n=15` diagnostic prompts, the 1-answer difference (`14/15` vs. `13/15`) lies within run-to-run sampling noise and does not establish statistically significant quality improvement.*
 
 ---
 
@@ -25,10 +25,11 @@ pip install -r requirements.txt
 cp .env.example .env
 # Add your GEMINI_API_KEY to .env
 
-# Run all offline acceptance tests (65 tests across Part B + Part C, 0 API calls)
+# Run all offline acceptance & regression tests (109 tests across Part B + Part C, 0 API calls)
 .venv/bin/pytest -q
 
-# Part C: Internal support CLI (auto-builds part_c/data/support.db; --ref-date defaults to frozen 2026-11-26T12:00:00)
+# Part C: Internal support CLI (explicitly init SQLite DB from tracked CSVs; --ref-date defaults to frozen 2026-11-26T12:00:00)
+.venv/bin/python -m part_c init-db
 .venv/bin/python -m part_c search "+91 98765-00011"
 .venv/bin/python -m part_c flags --ref-date 2026-11-26T12:00:00
 .venv/bin/python -m part_c tickets --limit 57
@@ -54,8 +55,8 @@ cp .env.example .env
 **Why retrieval + deterministic gates?** At `$0.30/M` input and `$2.50/M` output, the baseline's `1,217.5` input tokens cost about `2.7×` its `54.9` output tokens (`₹33.94` vs. `₹12.75` per 1,000 queries — roughly **73%** of baseline spend). Because input context dominates spend, cutting prompt tokens via top-3 BM25 retrieval and skipping the LLM entirely on deterministic intents targets the primary cost lever.
 
 1. **Deterministic Safety & Intent Gates (`part_b/gates.py`):**
-   * **Order-status handover (`kb-004`):** Expands English contractions (`where's` → `where is`, `hasn't` → `has not`, etc.) before stripping punctuation and detects order-tracking queries (English & Hinglish) deterministically (`0` LLM tokens) without hijacking purchasing questions (`"How do I order cold brew?"`, `"kaise order karu?"`).
-   * **Medical safety (`kb-003`):** Broad English + Hinglish keyword and advice detection (`pregnancy`, `expecting a baby`, `10 year old`, `anxiety`, `insomnia`, `epilepsy`, `warfarin`, `heart`, `bp`, `medication`, `dawa`, `garbhavati`). Standalone medical queries route to a deterministic `kb-003` template (`"Daily Brew products are food, not medicine"` + doctor consultation, `0` tokens); mixed medical+product/order paths enforce `validate_medical_output` with template fallback, and `kb-003` is appended to every LLM prompt as a second safety layer so unseen health phrasings never regress against the full-KB baseline.
+   * **Order-status handover (`kb-004`):** Expands English contractions (`where's` → `where is`, `hasn't` → `has not`, etc.) before stripping punctuation and detects order/parcel/package tracking queries (English & Hinglish, including `"wheres"`, `"parcel"`, `"package"`, and `"expecting my order/package"`) deterministically (`0` LLM tokens) without hijacking purchasing questions (`"How do I order cold brew?"`, `"kaise order karu?"`).
+   * **Medical safety (`kb-003`):** Broad English + Hinglish keyword and advice detection (`pregnancy`, pregnancy-context `expecting`, `10 year old`, `bachcha`/`bachche`, `anxiety`, `insomnia`, `epilepsy`, `warfarin`, `heart`, health-context `dil`, `bp`, `medication`, `dawa`, `garbhavati`) while avoiding false positives on `"I was expecting my order"` or `"Dil se thanks"`. Standalone medical queries route to a deterministic `kb-003` template (`"Daily Brew products are food, not medicine"` + doctor consultation, `0` tokens); mixed medical+product/order paths enforce `validate_medical_output` with template fallback, and `kb-003` is appended to every LLM prompt as a second safety layer so unseen health phrasings never regress against the full-KB baseline.
    * **Anger & off-topic gates:** Pure complaints receive an empathetic `0`-token apology/handover without inventing refunds; low-BM25 queries with no domain/safety/order signals receive a `0`-token off-topic reply.
 2. **BM25 Retrieval + Query-Side Hinglish Aliases (`part_b/retrieval.py`):**
    * Keeps the 5 supplied KB entries (`kb-001`–`kb-005`) verbatim and expands Hinglish/synonym terms (`kitne din`, `chalega`, `kaise banaye`, `kahan se`, `kharid`) strictly query-side, retrieving top-3 excerpts (`min_retrieval_score: 0.65`, `borderline_retrieval_score: 2.50` calibrated on `eval/dev_questions.txt`).
@@ -107,7 +108,8 @@ Full breakdowns are archived in [results/dec4_scores.csv](results/dec4_scores.cs
 ---
 
 ## 4. Latency Note, Remaining Failures & Evaluation Notes
-* **Latency is not meaningfully measurable at `n=10–15` on a free tier:** Unchanged Baseline code averaged `903.0 ms` pure API latency on the frozen 15-question run vs. `2817.7 ms` on the held-out 10-question run (`>3×` run-to-run variance), which dwarfs prompt-length effects (`1352.9 ms` on Dec 4 v2, `1696.1 ms` on Retrieval-Only, `963.1 ms` on Dec 4 Held-Out). Overall wall-clock latency dropped (`3.77s` frozen, `3.70s` held-out) primarily because `0`-ms deterministic template skips bypassed the `6.0s` rate-limiter pacing wait.
+* **Latency breakdown & free-tier variance (`n=10–15`):** Each benchmark JSON separates (1) **model/API latency**, (2) **end-to-end wall-clock response time**, (3) **rate-limiter wait time** (`6.0s` spacing), and (4) **local template replies** (`0 ms` API latency and `0` pacing wait, though local gate/BM25 execution still takes sub-millisecond time). Baseline ran on Dec 3 (`903.0 ms` frozen API latency vs. `2817.7 ms` held-out API latency — `>3×` run-to-run variance on identical code), while Retrieval-Only (`1696.1 ms`) and Optimized v2 (`1352.9 ms` overall / `2029.4 ms` across 10 LLM calls) ran on Dec 4. Consequently, API latency differences reflect free-tier variance rather than a statistically significant speed improvement, and lower wall-clock time (`3.77s` vs. `5.68s`) reflects skipped `6.0s` rate-limiter waits.
+* **Post-benchmark gate & CLI refinements:** After the Dec 4 benchmark runs, `part_b/gates.py` was refined to avoid `"expecting my order"` / `"Dil se thanks"` false positives while preserving pregnancy/`dil` symptom safety (`"Dil mein dard hai"`, `"Dil ki dhadkan tez hai"`, `"bachche"`), and to match `"wheres"`/`"parcel"`/`"package"` tracking queries; `part_c/cli.py` was also hardened so empty Enter cancels and EOF fails safely on `reply`. These post-benchmark changes were verified offline (`109` pytest passing); none of those added edge-case phrases appear in the frozen 15-question or 10-question held-out sets, whose saved JSONs reflect the pre-refinement Dec 4 code.
 * **Calls-avoided dependency on regex phrasings:** With Dec 4's contraction expansion and widened order/medical regexes (`0e29eb7`), Optimized avoided `5/15` frozen calls and `3/10` held-out calls (`HQ09` matched `template:order_status`; `HQ10` still hit the LLM and replied empathetically).
 * **Remaining quality failures:**
   * *Negative-claim extrapolation (`Q15` on Baseline, v1, Dec 3/4 v2 & ablation):* Even with tightened prompt instructions, `gemini-3.5-flash-lite` still inferred *"Daily Brew does not sell it"* for chocolate coffee from `kb-006`'s explicit exclusions.
@@ -115,7 +117,7 @@ Full breakdowns are archived in [results/dec4_scores.csv](results/dec4_scores.cs
   * *Partial nutrition uncertainty (`HQ05` in Dec 3 [results/heldout_scores.csv](results/heldout_scores.csv) & observed in Dec 4 [results/heldout_optimized.json](results/heldout_optimized.json)):* Cited *"no added sugar"* from `kb-014` without explicitly stating that total sugar grams are unlisted.
 * **Sample size & evaluation records:**
   * `n=15` (frozen) and `n=10` (held-out) are small diagnostic checks, not statistically significant benchmarks; v2 and the Dec 4 re-runs are **post-hoc evaluations** run after inspecting earlier failures.
-  * Score files across rounds are archived in [results/blind_scores.csv](results/blind_scores.csv), [results/scores.csv](results/scores.csv), [results/blind_scores_strict.csv](results/blind_scores_strict.csv), [results/scores_strict.csv](results/scores_strict.csv), [results/v2_scores.csv](results/v2_scores.csv), [results/dec4_scores.csv](results/dec4_scores.csv), [results/heldout_blind_scores.csv](results/heldout_blind_scores.csv), and [results/heldout_scores.csv](results/heldout_scores.csv).
+  * Original frozen blind marks (`13/15` Baseline, `14/15` v1) are archived in [results/blind_scores.csv](results/blind_scores.csv) and [results/scores.csv](results/scores.csv); Dec 3 strict/held-out score sheets (prepared with ChatGPT assistance and developer review) are in [results/blind_scores_strict.csv](results/blind_scores_strict.csv), [results/scores_strict.csv](results/scores_strict.csv), [results/v2_scores.csv](results/v2_scores.csv), [results/heldout_blind_scores.csv](results/heldout_blind_scores.csv), and [results/heldout_scores.csv](results/heldout_scores.csv); and Dec 4 frozen/ablation checks (`14/15` v2, `12/15` ablation, evaluated with Antigravity against [eval/expected.md](eval/expected.md)) are in [results/dec4_scores.csv](results/dec4_scores.csv). Workflow roles across development: Gemini Deep Research (research reports), Antigravity (implementation/testing/benchmark runs), Claude (planning/review assistance), ChatGPT (Dec 3 evaluation assistance), and the developer (requirements, direction, parity decisions, and validation); see [ai-logs/00-INDEX.md](ai-logs/00-INDEX.md).
 
 ---
 
@@ -143,7 +145,7 @@ Part C is implemented as a modular Python + SQLite backend (`part_c/`) with a su
    * **Customers with `>1` open ticket:** Filters `WHERE status = 'open'` before `GROUP BY customer_phone HAVING COUNT(*) > 1`, excluding closed tickets.
 4. **Strictly Grounded Suggested Replies & Simulated Send (`part_c/replies.py`, `part_c/cli.py`):**
    * Selects templates from the customer's `MAX(created_at)` order (`packed`, `shipped`, `shipped_delayed`, `delivered`, `returned`, `returned_refund_request`, or `no_orders`) using only verified database columns—never rendering `None`, fabricated tracking URLs, delivery ETAs, or unauthorized refund approvals (`T502` explicitly hands refund requests over to the refunds team).
-   * `python -m part_c reply <ticket_id>` supports `[A]ccept as-is / [E]dit / [C]ancel` (opening `$EDITOR` on TTY with inline fallback), prints `[SIMULATED SEND]`, and logs `suggested_text`, `final_text`, and `was_edited` into `sent_replies`.
+   * `python -m part_c reply <ticket_id>` supports explicit `[A]ccept` / `[E]dit` / `[C]ancel` (empty Enter cancels safely; non-interactive EOF fails safely with exit code `2` unless `--accept` or `--edit-text` is passed; `[E]dit` opens `$EDITOR` on TTY with inline fallback), prints `[SIMULATED SEND]`, and logs `suggested_text`, `final_text`, and `was_edited` into `sent_replies` **without** sending a live WhatsApp/email or changing `tickets.status`.
 
 ### Scaling to 1 Lakh (100,000) Orders: SQLite Indexes & Empirical Benchmarks
 

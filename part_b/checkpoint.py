@@ -14,6 +14,8 @@ def compute_kb_version(kb_glob: str | Path = "kb/*") -> str:
     hasher = hashlib.sha256()
     for path in sorted(glob.glob(str(kb_glob))):
         p = Path(path)
+        if not p.is_file():
+            continue
         hasher.update(p.name.encode("utf-8"))
         hasher.update(b"\x00")
         hasher.update(p.read_bytes())
