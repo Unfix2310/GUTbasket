@@ -23,7 +23,7 @@ This index was assembled after development to organize supplied conversation cop
 
 ## Archive integrity and submission notes
 
-- Original research outputs are preserved unchanged. Development conversation copies retain their original wording except for redaction of personal local directory paths.
+- Original research outputs are preserved unchanged. Development conversation copies and `.jsonl` exports retain their original content except for redaction of personal local directory paths (`<HOME>`) and personal email addresses (`<REDACTED_EMAIL>`).
 - Separate Claude planning/review and ChatGPT scoring transcripts are not included in this package. The Gemini research reports should not be cited as evidence of those separate conversations. If those transcripts cannot be added, describe the relevant decisions and scoring provenance accurately in README.md and AI_NOTES.md without pointing to nonexistent transcript evidence.
 - Merge this directory into the repository's existing `ai-logs/` directory. Preserve both existing raw `.jsonl` exports. This package does not contain or replace those exports.
 - Link this index from README.md. Review all logs for secrets and private information before publishing.
