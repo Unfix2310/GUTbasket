@@ -2,7 +2,7 @@
 
 > **Status:** Both **Part B** (Brew Buddy cost & safety optimization) and **Part C** ("Where is my order?" SQLite-backed support tool) are complete and verified.
 >
-> **Video Walkthrough (5 min max):** _Video link_
+> **Video Walkthrough :https://drive.google.com/file/d/16lA84gZhe3pLezZJ6bOpO2CCKTGKjieP/view?usp=sharing
 >
 > **AI Logs:** Development transcripts and research notes are archived in [ai-logs/00-INDEX.md](ai-logs/00-INDEX.md) (see [AI_NOTES.md](AI_NOTES.md) for mistakes caught and decisions made against AI suggestions).
 
